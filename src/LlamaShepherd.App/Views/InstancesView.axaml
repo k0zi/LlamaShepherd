@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:rice="clr-namespace:KD.Avalonia.Rice.Controls;assembly=KD.Avalonia.Rice"
+             xmlns:icons="clr-namespace:Material.Icons;assembly=Material.Icons"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:l="using:LlamaShepherd.App.Localization"
+             xmlns:vm="using:LlamaShepherd.App.ViewModels"
+             x:Class="LlamaShepherd.App.Views.InstancesView"
+             x:DataType="vm:InstancesViewModel">
+  <Panel>
+    <rice:RiceEmptyState Icon="{x:Static icons:MaterialIconKind.ServerOff}" IsVisible="{Binding IsEmpty}"
+                         Title="{l:Tr NoInstances}" Description="{l:Tr NoInstancesHint}" />
+    <Grid RowDefinitions="Auto,*" Margin="16" RowSpacing="12" IsVisible="{Binding !IsEmpty}">
+      <ScrollViewer MaxHeight="340">
+        <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Background="Transparent">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:InstanceItemViewModel">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Panel Width="22" Height="22">
+                  <rice:RiceSpinner Width="20" Height="20" IsVisible="{Binding IsBusy}" />
+                  <mi:MaterialIcon Kind="CheckCircle" Width="20" Height="20" Foreground="{DynamicResource RiceSuccessBrush}" IsVisible="{Binding IsReady}" />
+                  <mi:MaterialIcon Kind="AlertCircle" Width="20" Height="20" Foreground="{DynamicResource RiceDangerBrush}" IsVisible="{Binding IsFailed}" />
+                </Panel>
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock FontWeight="SemiBold" Text="{Binding Name}" />
+                    <TextBlock Classes="muted" Text="{Binding StateText}" />
+                  </StackPanel>
+                  <TextBlock Classes="muted" FontSize="12" Text="{Binding Details}" />
+                  <TextBlock FontSize="12" Text="{Binding MemoryText}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <Button IsVisible="{Binding IsReady}" Content="{l:Tr OpenWebUi}" CommandParameter="{Binding}"
+                          Command="{Binding $parent[UserControl].((vm:InstancesViewModel)DataContext).OpenCommand}" />
+                  <Button Content="{l:Tr Restart}" CommandParameter="{Binding}"
+                          Command="{Binding $parent[UserControl].((vm:InstancesViewModel)DataContext).RestartCommand}" />
+                  <Button IsVisible="{Binding IsRunning}" Content="{l:Tr Stop}" CommandParameter="{Binding}"
+                          Command="{Binding $parent[UserControl].((vm:InstancesViewModel)DataContext).StopCommand}" />
+                  <Button IsVisible="{Binding IsEnded}" Content="{l:Tr Remove}" CommandParameter="{Binding}"
+                          Command="{Binding $parent[UserControl].((vm:InstancesViewModel)DataContext).RemoveCommand}" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </ScrollViewer>
+      <DockPanel Grid.Row="1">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+          <Button DockPanel.Dock="Right" Content="{l:Tr Copy}" Command="{Binding CopyLogCommand}" />
+          <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{l:Tr Log}" />
+        </DockPanel>
+        <Border CornerRadius="8" Background="{DynamicResource RiceSurfaceAltBrush}" Padding="10">
+          <ScrollViewer Name="LogScroll" HorizontalScrollBarVisibility="Auto">
+            <SelectableTextBlock FontFamily="monospace" FontSize="12" Text="{Binding LogText}" />
+          </ScrollViewer>
+        </Border>
+      </DockPanel>
+    </Grid>
+  </Panel>
+</UserControl>

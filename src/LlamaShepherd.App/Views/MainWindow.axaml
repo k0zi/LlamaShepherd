@@ -1,0 +1,27 @@
+<rice:RiceWindow xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:rice="clr-namespace:KD.Avalonia.Rice.Controls;assembly=KD.Avalonia.Rice"
+                 xmlns:icons="clr-namespace:Material.Icons;assembly=Material.Icons"
+                 xmlns:l="using:LlamaShepherd.App.Localization"
+                 xmlns:vm="using:LlamaShepherd.App.ViewModels"
+                 x:Class="LlamaShepherd.App.Views.MainWindow"
+                 x:DataType="vm:MainWindowViewModel"
+                 Width="1480" Height="900" MinWidth="1080" MinHeight="600"
+                 WindowStartupLocation="CenterScreen"
+                 ShowThemeSettingsButton="True" ShowAboutButton="True">
+  <DockPanel>
+    <rice:RiceSideMenu Name="SideMenu" DockPanel.Dock="Left" ExpandedWidth="200" IsCollapsed="True">
+      <rice:RiceSideMenu.Header>
+        <TextBlock FontWeight="SemiBold" Text="LlamaShepherd" />
+      </rice:RiceSideMenu.Header>
+      <rice:RiceSideMenuItem Name="LaunchItem" Icon="{x:Static icons:MaterialIconKind.RocketLaunchOutline}"
+                             Header="{l:Tr Launch}" IsSelected="True" />
+      <rice:RiceSideMenuItem Name="InstancesItem" Icon="{x:Static icons:MaterialIconKind.ServerOutline}"
+                             Header="{l:Tr Instances}" />
+      <rice:RiceSideMenuItem Name="SettingsItem" Icon="{Binding Settings.SettingsIcon}"
+                             Header="{l:Tr Settings}" />
+    </rice:RiceSideMenu>
+
+    <ContentControl Content="{Binding CurrentPage}" />
+  </DockPanel>
+</rice:RiceWindow>

@@ -1,9 +1,0 @@
-using Avalonia.Data.Converters;
-
-namespace LlamaShepard.App.Controls;
-
-/// <summary>Hides without changing the layout.</summary>
-public static class BoolToOpacity
-{
-    public static FuncValueConverter<bool, double> Instance { get; } = new(visible => visible ? 1 : 0);
-}

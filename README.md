@@ -1,4 +1,4 @@
-# LlamaShepard
+# LlamaShepherd
 
 Desktop application (Avalonia, Linux) that starts [llama.cpp](https://github.com/ggml-org/llama.cpp) servers and shows
 beforehand whether a model fits into the memory of the selected graphics cards, and how large its context can be.
@@ -18,12 +18,12 @@ Needs the .NET 10 SDK and util-linux (`setpriv`, `setsid`). Building llama.cpp n
 `glslc`, and the Vulkan and SPIR-V headers.
 
 ```sh
-dotnet run --project src/LlamaShepard.App
+dotnet run --project src/LlamaShepherd.App
 dotnet test
 ```
 
 The default model directory is `~/Develop/ai-models/coders`, the default llama.cpp directory `~/Develop/GitHub/llama.cpp`;
-both can be changed in the settings. Settings are stored in `~/.config/llamashepard/settings.json` (with the API keys,
+both can be changed in the settings. Settings are stored in `~/.config/llamashepherd/settings.json` (with the API keys,
 therefore readable by the owner only).
 
 ## llama.cpp
@@ -62,6 +62,6 @@ options behind the back of the application.
 
 | Project | Content |
 |---|---|
-| `src/LlamaShepard.Core` | GGUF reader, model catalog, devices, command line, estimate, processes; no UI |
-| `src/LlamaShepard.App` | Avalonia application with KD.Avalonia.Rice |
-| `tests/LlamaShepard.Core.Tests` | xunit tests; those with the real llama.cpp are skipped when it is not installed |
+| `src/LlamaShepherd.Core` | GGUF reader, model catalog, devices, command line, estimate, processes; no UI |
+| `src/LlamaShepherd.App` | Avalonia application with KD.Avalonia.Rice |
+| `tests/LlamaShepherd.Core.Tests` | xunit tests; those with the real llama.cpp are skipped when it is not installed |
