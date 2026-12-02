@@ -6,12 +6,15 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Authors>k0zi</Authors>
     <Product>LlamaShepherd</Product>
-    <Version>26.12.0</Version>
   </PropertyGroup>
   <!-- Devices and processes are read from /proc and /sys. -->
   <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatformAttribute">
       <_Parameter1>linux</_Parameter1>
     </AssemblyAttribute>
+  </ItemGroup>
+  <!-- Version numbers come from version.json (major = year, minor = month) plus the git height as patch, e.g. 26.12.3. -->
+  <ItemGroup>
+    <PackageReference Include="Nerdbank.GitVersioning" Version="3.10.94" PrivateAssets="all" />
   </ItemGroup>
 </Project>

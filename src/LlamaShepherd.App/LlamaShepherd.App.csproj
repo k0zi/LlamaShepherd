@@ -34,4 +34,10 @@
     </EmbeddedResource>
   </ItemGroup>
 
+  <!-- A published build must contain the licenses of what it redistributes. -->
+  <ItemGroup>
+    <None Include="..\..\LICENSE;..\..\THIRD_PARTY_NOTICES.md" Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\licenses\**" Link="licenses\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

@@ -1,3 +1,5 @@
+![LlamaShepherd — a C# shepherd leading four llamas on individual lead ropes](docs/assets/readme-header.png)
+
 # LlamaShepherd
 
 Desktop application (Avalonia, Linux) that starts [llama.cpp](https://github.com/ggml-org/llama.cpp) servers and shows
@@ -65,3 +67,46 @@ options behind the back of the application.
 | `src/LlamaShepherd.Core` | GGUF reader, model catalog, devices, command line, estimate, processes; no UI |
 | `src/LlamaShepherd.App` | Avalonia application with KD.Avalonia.Rice |
 | `tests/LlamaShepherd.Core.Tests` | xunit tests; those with the real llama.cpp are skipped when it is not installed |
+
+## Linux packages
+
+`packaging/build-packages.sh` runs the tests and builds self-contained `.deb` and `.rpm` packages (x86_64) into
+`artifacts/packages/`; nfpm is downloaded when it is not installed. Options: `--skip-tests`, `--no-bump`, and `deb` or
+`rpm` for only one of them.
+
+```sh
+packaging/install.sh              # builds the package for this distribution, installs it with apt, dnf or zypper
+packaging/install.sh --no-build   # installs the package built last
+packaging/install.sh --uninstall
+```
+
+The application goes to `/usr/lib/llamashepherd`, the launcher is `/usr/bin/llamashepherd`. The tools to build llama.cpp
+are recommended, not required, dependencies.
+
+The version comes from [Nerdbank.GitVersioning](https://github.com/dotnet/Nerdbank.GitVersioning): year and month of
+`version.json`, and the number of commits since that changed, that commit included (26.12.1, 26.12.2, …). When the month
+changes, the build script updates `version.json`; commit that change. Builds outside `main` and `v*` tags are marked
+`~g<commit>`.
+
+## Releases
+
+Every push to `main` and every pull request builds, tests and uploads the packages as a workflow artifact
+(`.github/workflows/build_n_publish.yml`). A GitHub release `v<version>` with the `.deb` and `.rpm` attached is created by
+any of these:
+
+- **Tag push**: `dotnet nbgv tag` (tags the current commit as `v<its version>`), then `git push origin v<version>`.
+- **github.com**: *Releases → Draft a new release* with the new tag `v<version>` on `main`; the workflow only attaches the
+  packages to it.
+- **Manual run**: *Actions → Build and publish → Run workflow* with `publish` ticked; it tags the built commit and creates
+  the release.
+
+The tag must be the version that Nerdbank.GitVersioning computes for the commit (`dotnet nbgv get-version`). CI does not
+change `version.json`, it only warns when the month is outdated.
+
+## License
+
+LlamaShepherd is licensed under the [MIT license](LICENSE). Published builds also redistribute third-party components
+(.NET runtime, Avalonia, SkiaSharp, the Inter font, icons, …) under their own licenses; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the `licenses/` directory. `dotnet publish` puts these files next to
+the binaries, the packages install them to `/usr/share/doc/llamashepherd/` (deb) and `/usr/share/licenses/llamashepherd/`
+(rpm).

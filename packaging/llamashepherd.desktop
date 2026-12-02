@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=LlamaShepherd
+Comment=Starts llama.cpp servers and shows whether a model fits into GPU memory
+Exec=@BIN@
+Icon=llamashepherd
+Terminal=false
+Categories=Utility;
+StartupWMClass=LlamaShepherd
