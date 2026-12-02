@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LlamaShepard.App/LlamaShepard.App.csproj" />
+    <Project Path="src/LlamaShepard.Core/LlamaShepard.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LlamaShepard.Core.Tests/LlamaShepard.Core.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,610 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keep the keys of all languages in sync. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppDescription" xml:space="preserve">
+    <value>Starts llama.cpp models and shows beforehand whether they fit into the memory of your graphics cards.</value>
+  </data>
+  <data name="Launch" xml:space="preserve">
+    <value>Launch</value>
+  </data>
+  <data name="Instances" xml:space="preserve">
+    <value>Running servers</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="ThemeSettings" xml:space="preserve">
+    <value>Theme settings</value>
+  </data>
+  <data name="ToggleTheme" xml:space="preserve">
+    <value>Light / Dark</value>
+  </data>
+  <data name="LightVariant" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="DarkVariant" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Minimize" xml:space="preserve">
+    <value>Minimize</value>
+  </data>
+  <data name="Maximize" xml:space="preserve">
+    <value>Maximize</value>
+  </data>
+  <data name="Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="CollapseMenu" xml:space="preserve">
+    <value>Collapse menu</value>
+  </data>
+  <data name="ExpandMenu" xml:space="preserve">
+    <value>Expand menu</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search models…</value>
+  </data>
+  <data name="Reload" xml:space="preserve">
+    <value>Reload</value>
+  </data>
+  <data name="ShowCompanions" xml:space="preserve">
+    <value>Show projectors and draft heads</value>
+  </data>
+  <data name="NoModels" xml:space="preserve">
+    <value>No models</value>
+  </data>
+  <data name="NoModelsHint" xml:space="preserve">
+    <value>Add a directory with GGUF files in the settings.</value>
+  </data>
+  <data name="ResetProfile" xml:space="preserve">
+    <value>Defaults</value>
+  </data>
+  <data name="Devices" xml:space="preserve">
+    <value>Devices</value>
+  </data>
+  <data name="NoDevices" xml:space="preserve">
+    <value>llama.cpp reports no GPU. Check its directory in the settings; models can still run on the CPU.</value>
+  </data>
+  <data name="SharedMemory" xml:space="preserve">
+    <value>shared memory</value>
+  </data>
+  <data name="DrivesDisplay" xml:space="preserve">
+    <value>drives a display</value>
+  </data>
+  <data name="FreeOfTotal" xml:space="preserve">
+    <value>{0} free of {1}</value>
+  </data>
+  <data name="CpuOnly" xml:space="preserve">
+    <value>No device selected: runs on the CPU, {0} of system memory available</value>
+  </data>
+  <data name="AvailableOnDevices" xml:space="preserve">
+    <value>{0} available on {1} device(s), {2} of system memory</value>
+  </data>
+  <data name="AutomaticSplit" xml:space="preserve">
+    <value>Divide the layers automatically</value>
+  </data>
+  <data name="SplitMode" xml:space="preserve">
+    <value>Split mode</value>
+  </data>
+  <data name="ShareHint" xml:space="preserve">
+    <value>Proportion of the layers</value>
+  </data>
+  <data name="ContextAndCache" xml:space="preserve">
+    <value>Context and KV cache</value>
+  </data>
+  <data name="ContextSize" xml:space="preserve">
+    <value>Context size (tokens)</value>
+  </data>
+  <data name="CacheTypeK" xml:space="preserve">
+    <value>K cache type</value>
+  </data>
+  <data name="CacheTypeV" xml:space="preserve">
+    <value>V cache type</value>
+  </data>
+  <data name="FlashAttention" xml:space="preserve">
+    <value>Flash attention</value>
+  </data>
+  <data name="BatchSize" xml:space="preserve">
+    <value>Batch size</value>
+  </data>
+  <data name="UBatchSize" xml:space="preserve">
+    <value>Physical batch size</value>
+  </data>
+  <data name="Parallel" xml:space="preserve">
+    <value>Parallel slots</value>
+  </data>
+  <data name="KvOffload" xml:space="preserve">
+    <value>KV cache on the GPU</value>
+  </data>
+  <data name="KvUnified" xml:space="preserve">
+    <value>One KV cache for all slots</value>
+  </data>
+  <data name="Offload" xml:space="preserve">
+    <value>Layers, CPU and loading</value>
+  </data>
+  <data name="AllGpuLayers" xml:space="preserve">
+    <value>All layers on the GPU</value>
+  </data>
+  <data name="GpuLayers" xml:space="preserve">
+    <value>GPU layers</value>
+  </data>
+  <data name="CpuMoeLayers" xml:space="preserve">
+    <value>MoE layers on the CPU</value>
+  </data>
+  <data name="LoadMode" xml:space="preserve">
+    <value>Load mode</value>
+  </data>
+  <data name="Threads" xml:space="preserve">
+    <value>CPU threads</value>
+  </data>
+  <data name="Companions" xml:space="preserve">
+    <value>Vision and speculative decoding</value>
+  </data>
+  <data name="Mmproj" xml:space="preserve">
+    <value>Multimodal projector</value>
+  </data>
+  <data name="MmprojOffload" xml:space="preserve">
+    <value>On the GPU</value>
+  </data>
+  <data name="SpecType" xml:space="preserve">
+    <value>Speculative decoding</value>
+  </data>
+  <data name="DraftModel" xml:space="preserve">
+    <value>Draft model (– uses the MTP layer of the model)</value>
+  </data>
+  <data name="SpecNMax" xml:space="preserve">
+    <value>Drafted tokens</value>
+  </data>
+  <data name="DraftCacheTypeK" xml:space="preserve">
+    <value>Draft K cache type</value>
+  </data>
+  <data name="DraftCacheTypeV" xml:space="preserve">
+    <value>Draft V cache type</value>
+  </data>
+  <data name="SamplingAndReasoning" xml:space="preserve">
+    <value>Sampling and reasoning</value>
+  </data>
+  <data name="Temperature" xml:space="preserve">
+    <value>Temperature</value>
+  </data>
+  <data name="RepeatPenalty" xml:space="preserve">
+    <value>Repeat penalty</value>
+  </data>
+  <data name="PresencePenalty" xml:space="preserve">
+    <value>Presence penalty</value>
+  </data>
+  <data name="Reasoning" xml:space="preserve">
+    <value>Reasoning</value>
+  </data>
+  <data name="ReasoningEffort" xml:space="preserve">
+    <value>Reasoning effort</value>
+  </data>
+  <data name="ReasoningPreserve" xml:space="preserve">
+    <value>Keep the reasoning in the history</value>
+  </data>
+  <data name="Server" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="Host" xml:space="preserve">
+    <value>Host</value>
+  </data>
+  <data name="Port" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="Alias" xml:space="preserve">
+    <value>Model alias</value>
+  </data>
+  <data name="ApiKey" xml:space="preserve">
+    <value>API key</value>
+  </data>
+  <data name="CacheReuse" xml:space="preserve">
+    <value>Cache reuse (tokens)</value>
+  </data>
+  <data name="CacheRam" xml:space="preserve">
+    <value>Prompt cache in RAM (MiB)</value>
+  </data>
+  <data name="CheckpointMinStep" xml:space="preserve">
+    <value>Checkpoint distance (tokens)</value>
+  </data>
+  <data name="Metrics" xml:space="preserve">
+    <value>Metrics endpoint</value>
+  </data>
+  <data name="ExtraArguments" xml:space="preserve">
+    <value>More llama-server options</value>
+  </data>
+  <data name="Estimate" xml:space="preserve">
+    <value>Estimate</value>
+  </data>
+  <data name="EstimatePending" xml:space="preserve">
+    <value>No estimate yet.</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="ApplySuggestion" xml:space="preserve">
+    <value>Apply the suggestion</value>
+  </data>
+  <data name="MaxContext" xml:space="preserve">
+    <value>Largest context that fits</value>
+  </data>
+  <data name="MaxContextOfModel" xml:space="preserve">
+    <value>The limit of the model itself.</value>
+  </data>
+  <data name="MaxContextByMemory" xml:space="preserve">
+    <value>Limited by the memory, with the reserve kept free.</value>
+  </data>
+  <data name="MaxContextPerSlot" xml:space="preserve">
+    <value>Limited by the memory; {0} per slot.</value>
+  </data>
+  <data name="MemoryNeeded" xml:space="preserve">
+    <value>Memory needed</value>
+  </data>
+  <data name="SegmentUsed" xml:space="preserve">
+    <value>In use</value>
+  </data>
+  <data name="SegmentModel" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="SegmentContext" xml:space="preserve">
+    <value>Context</value>
+  </data>
+  <data name="SegmentCompute" xml:space="preserve">
+    <value>Compute</value>
+  </data>
+  <data name="SegmentExtra" xml:space="preserve">
+    <value>Extra</value>
+  </data>
+  <data name="SystemMemory" xml:space="preserve">
+    <value>System memory</value>
+  </data>
+  <data name="LayersOnDevice" xml:space="preserve">
+    <value>{0:0.##} layers</value>
+  </data>
+  <data name="NeedOfFree" xml:space="preserve">
+    <value>{0} needed of {1} free</value>
+  </data>
+  <data name="NoteEstimated" xml:space="preserve">
+    <value>Extra (projector, draft, MTP, prompt cache) is partly estimated; the rest is measured by llama.cpp.</value>
+  </data>
+  <data name="NoteIncomplete" xml:space="preserve">
+    <value>The memory of the draft model or MTP is not known for this architecture and not part of the estimate.</value>
+  </data>
+  <data name="ContextByCacheType" xml:space="preserve">
+    <value>Largest context by KV cache type (≈)</value>
+  </data>
+  <data name="CommandLine" xml:space="preserve">
+    <value>Command line</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="VerdictFits" xml:space="preserve">
+    <value>Fits</value>
+  </data>
+  <data name="VerdictTight" xml:space="preserve">
+    <value>Tight</value>
+  </data>
+  <data name="VerdictContextTooLarge" xml:space="preserve">
+    <value>Context too large</value>
+  </data>
+  <data name="VerdictNeedsCpu" xml:space="preserve">
+    <value>Needs the CPU</value>
+  </data>
+  <data name="VerdictDoesNotFit" xml:space="preserve">
+    <value>Does not fit</value>
+  </data>
+  <data name="VerdictNotRunnable" xml:space="preserve">
+    <value>Cannot be run</value>
+  </data>
+  <data name="VerdictUnknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="MessageFits" xml:space="preserve">
+    <value>Fits with a context of {0} tokens.</value>
+  </data>
+  <data name="MessageTight" xml:space="preserve">
+    <value>Fits only without the reserve: it may fail when something else needs memory.</value>
+  </data>
+  <data name="MessageContextTooLarge" xml:space="preserve">
+    <value>With the selected devices at most {0} tokens fit.</value>
+  </data>
+  <data name="MessageNeedsCpu" xml:space="preserve">
+    <value>Does not fit entirely. Suggestion: {0} layers on the GPU, {1} tokens of context.</value>
+  </data>
+  <data name="MessageNeedsCpuMoe" xml:space="preserve">
+    <value>Does not fit entirely. Suggestion: the experts of {0} layers on the CPU, {1} tokens of context.</value>
+  </data>
+  <data name="MessageDoesNotFit" xml:space="preserve">
+    <value>Neither the graphics cards nor the system memory have enough room.</value>
+  </data>
+  <data name="BadgeBroken" xml:space="preserve">
+    <value>damaged</value>
+  </data>
+  <data name="BadgeNeedsCpu" xml:space="preserve">
+    <value>GPU + CPU</value>
+  </data>
+  <data name="BadgeTooLarge" xml:space="preserve">
+    <value>too large</value>
+  </data>
+  <data name="BadgeNotRunnable" xml:space="preserve">
+    <value>not runnable</value>
+  </data>
+  <data name="ProblemTruncated" xml:space="preserve">
+    <value>The file is incomplete: the download was interrupted.</value>
+  </data>
+  <data name="ProblemMissingShards" xml:space="preserve">
+    <value>Parts of the model are missing.</value>
+  </data>
+  <data name="ProblemUnreadable" xml:space="preserve">
+    <value>Cannot be read: {0}</value>
+  </data>
+  <data name="KindMmproj" xml:space="preserve">
+    <value>Multimodal projector, to be used with a model</value>
+  </data>
+  <data name="KindDraftHead" xml:space="preserve">
+    <value>Draft head (MTP), to be used with a model</value>
+  </data>
+  <data name="ServerNotFound" xml:space="preserve">
+    <value>llama-server was not found: {0}. Download or choose llama.cpp in the settings.</value>
+  </data>
+  <data name="StartAnyway" xml:space="preserve">
+    <value>Start anyway?</value>
+  </data>
+  <data name="PortInUse" xml:space="preserve">
+    <value>Port {0} is in use, {1} is taken instead.</value>
+  </data>
+  <data name="NoInstances" xml:space="preserve">
+    <value>No running servers</value>
+  </data>
+  <data name="NoInstancesHint" xml:space="preserve">
+    <value>Start a model on the launch page.</value>
+  </data>
+  <data name="ContextTokens" xml:space="preserve">
+    <value>{0} tokens</value>
+  </data>
+  <data name="StateStarting" xml:space="preserve">
+    <value>starting</value>
+  </data>
+  <data name="StateLoading" xml:space="preserve">
+    <value>loading the model</value>
+  </data>
+  <data name="StateReady" xml:space="preserve">
+    <value>ready</value>
+  </data>
+  <data name="StateStopping" xml:space="preserve">
+    <value>stopping</value>
+  </data>
+  <data name="StateStopped" xml:space="preserve">
+    <value>stopped</value>
+  </data>
+  <data name="StateFailed" xml:space="preserve">
+    <value>failed</value>
+  </data>
+  <data name="StateFailedCode" xml:space="preserve">
+    <value>failed (exit code {0})</value>
+  </data>
+  <data name="RealAndEstimated" xml:space="preserve">
+    <value>{0}: {1} (estimated {2})</value>
+  </data>
+  <data name="OpenWebUi" xml:space="preserve">
+    <value>Open web UI</value>
+  </data>
+  <data name="Restart" xml:space="preserve">
+    <value>Restart</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Log" xml:space="preserve">
+    <value>Log</value>
+  </data>
+  <data name="ModelDirectories" xml:space="preserve">
+    <value>Model directories</value>
+  </data>
+  <data name="AddDirectory" xml:space="preserve">
+    <value>Add directory…</value>
+  </data>
+  <data name="IncludeSubdirectories" xml:space="preserve">
+    <value>Include subdirectories</value>
+  </data>
+  <data name="LlamaDirectory" xml:space="preserve">
+    <value>llama.cpp</value>
+  </data>
+  <data name="LlamaMissing" xml:space="preserve">
+    <value>llama.cpp is not downloaded</value>
+  </data>
+  <data name="LlamaMissingHint" xml:space="preserve">
+    <value>It can be downloaded into this directory from {0} and built. About 1 GB.</value>
+  </data>
+  <data name="LlamaBinaries" xml:space="preserve">
+    <value>Finished build without source</value>
+  </data>
+  <data name="LlamaBinariesHint" xml:space="preserve">
+    <value>Choose a git clone, or an empty directory to download into, to have updates.</value>
+  </data>
+  <data name="LlamaOther" xml:space="preserve">
+    <value>There is no llama.cpp in this directory</value>
+  </data>
+  <data name="LlamaOtherHint" xml:space="preserve">
+    <value>Choose a git clone, a directory with llama-server, or an empty directory to download into.</value>
+  </data>
+  <data name="LlamaBuildIncomplete" xml:space="preserve">
+    <value>The last build did not finish; build again</value>
+  </data>
+  <data name="LlamaNotBuilt" xml:space="preserve">
+    <value>Not built yet</value>
+  </data>
+  <data name="LlamaBuildOutdated" xml:space="preserve">
+    <value>The build is not from the checked out source</value>
+  </data>
+  <data name="LlamaBuilt" xml:space="preserve">
+    <value>Built</value>
+  </data>
+  <data name="LlamaUpToDate" xml:space="preserve">
+    <value>Up to date</value>
+  </data>
+  <data name="LlamaUpdateFound" xml:space="preserve">
+    <value>llama.cpp: {0} new commit(s)</value>
+  </data>
+  <data name="LlamaNoUpstream" xml:space="preserve">
+    <value>The branch ({0}) follows no remote branch, so it cannot be updated here.</value>
+  </data>
+  <data name="LlamaDiverged" xml:space="preserve">
+    <value>There are {0} commit(s) that {1} does not have, so it cannot be updated here.</value>
+  </data>
+  <data name="LlamaModified" xml:space="preserve">
+    <value>{0} file(s) were changed, so it cannot be updated here.</value>
+  </data>
+  <data name="LlamaLastCheck" xml:space="preserve">
+    <value>Last search for updates: {0}</value>
+  </data>
+  <data name="LlamaNeverChecked" xml:space="preserve">
+    <value>Updates were not searched for yet.</value>
+  </data>
+  <data name="LlamaSourceDetails" xml:space="preserve">
+    <value>Source: {0}, {1}, {2}</value>
+  </data>
+  <data name="LlamaBuildDetails" xml:space="preserve">
+    <value>Binaries: {0}, {1}</value>
+  </data>
+  <data name="LlamaNoServer" xml:space="preserve">
+    <value>no llama-server</value>
+  </data>
+  <data name="LlamaCancelled" xml:space="preserve">
+    <value>Cancelled.</value>
+  </data>
+  <data name="LlamaBuildDone" xml:space="preserve">
+    <value>llama.cpp is built.</value>
+  </data>
+  <data name="DownloadAndBuild" xml:space="preserve">
+    <value>Download and build</value>
+  </data>
+  <data name="UpdateAndBuild" xml:space="preserve">
+    <value>Update and build</value>
+  </data>
+  <data name="CheckForUpdate" xml:space="preserve">
+    <value>Search for updates</value>
+  </data>
+  <data name="Build" xml:space="preserve">
+    <value>Build</value>
+  </data>
+  <data name="ConfirmDownload" xml:space="preserve">
+    <value>Download llama.cpp from {0} to {1}, and build it? The build runs the downloaded code and takes several minutes.</value>
+  </data>
+  <data name="ConfirmUpdate" xml:space="preserve">
+    <value>Apply {0} new commit(s) from {1}, and build? The build runs the downloaded code and takes several minutes.</value>
+  </data>
+  <data name="StepDownload" xml:space="preserve">
+    <value>Downloading…</value>
+  </data>
+  <data name="StepUpdate" xml:space="preserve">
+    <value>Updating…</value>
+  </data>
+  <data name="StepCheck" xml:space="preserve">
+    <value>Searching for updates…</value>
+  </data>
+  <data name="StepBuild" xml:space="preserve">
+    <value>Building…</value>
+  </data>
+  <data name="BuildInProgress" xml:space="preserve">
+    <value>llama.cpp is being built; nothing can be started until it is done.</value>
+  </data>
+  <data name="CloseWhileBuilding" xml:space="preserve">
+    <value>llama.cpp is still being downloaded or built.</value>
+  </data>
+  <data name="CancelAndClose" xml:space="preserve">
+    <value>Cancel it and close</value>
+  </data>
+  <data name="ErrorNotEmpty" xml:space="preserve">
+    <value>The directory is not empty: {0}</value>
+  </data>
+  <data name="ErrorDiskSpace" xml:space="preserve">
+    <value>At least {0} GiB of free disk space is needed.</value>
+  </data>
+  <data name="ErrorMissingTools" xml:space="preserve">
+    <value>Not installed: {0}. Ubuntu: sudo apt install git build-essential cmake glslc libvulkan-dev spirv-headers</value>
+  </data>
+  <data name="ErrorInUse" xml:space="preserve">
+    <value>Programs of this build are running; stop them first: {0}</value>
+  </data>
+  <data name="ErrorBlocked" xml:space="preserve">
+    <value>An update is not possible in this state.</value>
+  </data>
+  <data name="ErrorCommandFailed" xml:space="preserve">
+    <value>The command failed, see the log: {0}</value>
+  </data>
+  <data name="ErrorNoBinaries" xml:space="preserve">
+    <value>The build ended without llama-server and llama-fit-params in {0}.</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Choose…</value>
+  </data>
+  <data name="FitParamsMissing" xml:space="preserve">
+    <value>llama-fit-params is missing, so nothing can be estimated</value>
+  </data>
+  <data name="Reserves" xml:space="preserve">
+    <value>Memory reserves</value>
+  </data>
+  <data name="ReservesHint" xml:space="preserve">
+    <value>What an estimate leaves free, for other programs and for what is allocated while the server runs.</value>
+  </data>
+  <data name="GpuReserve" xml:space="preserve">
+    <value>Graphics card (MiB)</value>
+  </data>
+  <data name="DisplayGpuReserve" xml:space="preserve">
+    <value>Card with a display (MiB)</value>
+  </data>
+  <data name="HostReserve" xml:space="preserve">
+    <value>System memory (MiB)</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="CloseWithRunning" xml:space="preserve">
+    <value>{0} server(s) are still running.</value>
+  </data>
+  <data name="StopAndClose" xml:space="preserve">
+    <value>Stop and close</value>
+  </data>
+</root>

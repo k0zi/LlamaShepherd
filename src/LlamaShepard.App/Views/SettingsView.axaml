@@ -1,0 +1,95 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:rice="clr-namespace:KD.Avalonia.Rice.Controls;assembly=KD.Avalonia.Rice"
+             xmlns:icons="clr-namespace:Material.Icons;assembly=Material.Icons"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:l="using:LlamaShepard.App.Localization"
+             xmlns:vm="using:LlamaShepard.App.ViewModels"
+             x:Class="LlamaShepard.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="24" Spacing="20" MaxWidth="760" HorizontalAlignment="Left">
+      <TextBlock FontSize="24" FontWeight="SemiBold" Text="{l:Tr Settings}" />
+
+      <rice:RiceGroupBox Header="{l:Tr ModelDirectories}" Icon="{x:Static icons:MaterialIconKind.FolderOutline}">
+        <StackPanel Spacing="8">
+          <ItemsControl ItemsSource="{Binding ModelDirectories}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <DockPanel Margin="0,2">
+                  <Button DockPanel.Dock="Right" Padding="6" CommandParameter="{Binding}" ToolTip.Tip="{l:Tr Remove}"
+                          Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).RemoveDirectoryCommand}">
+                    <mi:MaterialIcon Kind="DeleteOutline" />
+                  </Button>
+                  <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="PrefixCharacterEllipsis" />
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Classes="accent" Content="{l:Tr AddDirectory}" Command="{Binding AddDirectoryCommand}" />
+          <CheckBox Content="{l:Tr IncludeSubdirectories}" IsChecked="{Binding IncludeSubdirectories}" />
+        </StackPanel>
+      </rice:RiceGroupBox>
+
+      <rice:RiceGroupBox Header="{l:Tr LlamaDirectory}" Icon="{x:Static icons:MaterialIconKind.Console}">
+        <StackPanel Spacing="10" DataContext="{Binding Llama}" x:DataType="vm:LlamaSourceViewModel">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{l:Tr Choose}" Command="{Binding ChooseCommand}" />
+            <TextBox IsReadOnly="True" Text="{Binding Directory, Mode=OneWay}" />
+          </DockPanel>
+          <rice:RiceInfoBar Kind="{Binding StatusKind}" Title="{Binding StatusTitle}" Message="{Binding StatusMessage}" IsClosable="False"
+                            IsVisible="{Binding !IsChanging}" />
+          <rice:RiceInfoBar Kind="Error" Title="{Binding ErrorText}" IsClosable="False" IsVisible="{Binding HasError}" />
+          <SelectableTextBlock Classes="muted" FontSize="12" Text="{Binding Details}" TextWrapping="Wrap"
+                               IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <Button Classes="accent" Content="{l:Tr DownloadAndBuild}" Command="{Binding DownloadCommand}" IsVisible="{Binding CanDownload}" />
+            <Button Classes="accent" Content="{l:Tr UpdateAndBuild}" Command="{Binding UpdateCommand}" IsVisible="{Binding CanUpdate}" />
+            <Button Content="{l:Tr CheckForUpdate}" Command="{Binding CheckCommand}" IsVisible="{Binding CanCheck}" />
+            <Button Classes.accent="{Binding NeedsBuild}" Content="{l:Tr Build}" Command="{Binding BuildCommand}" IsVisible="{Binding CanBuild}" />
+          </WrapPanel>
+          <StackPanel Spacing="6" IsVisible="{Binding IsBusy}">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="{l:Tr Cancel}" Command="{Binding StopCommand}" />
+              <TextBlock VerticalAlignment="Center" Text="{Binding StepText}" />
+            </DockPanel>
+            <rice:RiceProgressBar Maximum="1" Value="{Binding Fraction}" IsIndeterminate="{Binding IsIndeterminate}" Thickness="6" />
+          </StackPanel>
+          <Expander Header="{l:Tr Log}" HorizontalAlignment="Stretch" IsVisible="{Binding HasLog}">
+            <StackPanel Spacing="8">
+              <ScrollViewer Name="BuildLogScroll" MaxHeight="260" HorizontalScrollBarVisibility="Auto">
+                <SelectableTextBlock FontFamily="monospace" FontSize="11" Text="{Binding LogText}" />
+              </ScrollViewer>
+              <Button Content="{l:Tr Copy}" Command="{Binding CopyLogCommand}" />
+            </StackPanel>
+          </Expander>
+        </StackPanel>
+      </rice:RiceGroupBox>
+
+      <rice:RiceGroupBox Header="{l:Tr Reserves}" Icon="{x:Static icons:MaterialIconKind.ShieldOutline}">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:Tr ReservesHint}" />
+          <UniformGrid Columns="3" ColumnSpacing="12">
+            <StackPanel><TextBlock Classes="label" Text="{l:Tr GpuReserve}" /><NumericUpDown Minimum="0" Maximum="65536" Increment="128" FormatString="0" Value="{Binding GpuReserveMiB}" /></StackPanel>
+            <StackPanel><TextBlock Classes="label" Text="{l:Tr DisplayGpuReserve}" /><NumericUpDown Minimum="0" Maximum="65536" Increment="128" FormatString="0" Value="{Binding DisplayGpuReserveMiB}" /></StackPanel>
+            <StackPanel><TextBlock Classes="label" Text="{l:Tr HostReserve}" /><NumericUpDown Minimum="0" Maximum="1048576" Increment="1024" FormatString="0" Value="{Binding HostReserveMiB}" /></StackPanel>
+          </UniformGrid>
+        </StackPanel>
+      </rice:RiceGroupBox>
+
+      <rice:RiceGroupBox Header="{l:Tr Language}" Icon="{x:Static icons:MaterialIconKind.Translate}">
+        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" MinWidth="240" HorizontalAlignment="Left">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="l:Language">
+              <TextBlock Text="{Binding NativeName}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </rice:RiceGroupBox>
+
+      <rice:RiceGroupBox Header="{l:Tr Appearance}" Icon="{x:Static icons:MaterialIconKind.PaletteOutline}">
+        <rice:ThemeSelector />
+      </rice:RiceGroupBox>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,339 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:rice="clr-namespace:KD.Avalonia.Rice.Controls;assembly=KD.Avalonia.Rice"
+             xmlns:icons="clr-namespace:Material.Icons;assembly=Material.Icons"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:l="using:LlamaShepard.App.Localization"
+             xmlns:c="using:LlamaShepard.App.Controls"
+             xmlns:vm="using:LlamaShepard.App.ViewModels"
+             x:Class="LlamaShepard.App.Views.LaunchView"
+             x:DataType="vm:LaunchViewModel">
+  <UserControl.Styles>
+    <Style Selector="c|MemoryBar">
+      <Setter Property="Height" Value="18" />
+      <Setter Property="UsedBrush" Value="{DynamicResource MemoryUsedBrush}" />
+      <Setter Property="ModelBrush" Value="{DynamicResource MemoryModelBrush}" />
+      <Setter Property="ContextBrush" Value="{DynamicResource MemoryContextBrush}" />
+      <Setter Property="ComputeBrush" Value="{DynamicResource MemoryComputeBrush}" />
+      <Setter Property="ExtraBrush" Value="{DynamicResource MemoryExtraBrush}" />
+      <Setter Property="TrackBrush" Value="{DynamicResource RiceTrackBrush}" />
+      <Setter Property="LimitBrush" Value="{DynamicResource RiceForegroundBrush}" />
+      <Setter Property="OverBrush" Value="{DynamicResource RiceDangerBrush}" />
+    </Style>
+    <Style Selector="Border.badge">
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="7,1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RiceBorderBrush}" />
+    </Style>
+    <Style Selector="Border.badge > TextBlock">
+      <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style Selector="Border.badge.good">
+      <Setter Property="Background" Value="{DynamicResource RiceSuccessBrush}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource RiceSuccessForegroundBrush}" />
+    </Style>
+    <Style Selector="Border.badge.warning">
+      <Setter Property="Background" Value="{DynamicResource RiceWarningBrush}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource RiceWarningForegroundBrush}" />
+    </Style>
+    <Style Selector="Border.badge.bad">
+      <Setter Property="Background" Value="{DynamicResource RiceDangerBrush}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource RiceDangerForegroundBrush}" />
+    </Style>
+    <Style Selector="Border.swatch">
+      <Setter Property="Width" Value="10" />
+      <Setter Property="Height" Value="10" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="340,*,400">
+    <!-- Models -->
+    <DockPanel Margin="12">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        <Button DockPanel.Dock="Right" Margin="6,0,0,0" Padding="7" Command="{Binding ReloadModelsCommand}"
+                ToolTip.Tip="{l:Tr Reload}">
+          <mi:MaterialIcon Kind="Refresh" />
+        </Button>
+        <TextBox PlaceholderText="{l:Tr Search}" Text="{Binding SearchText}" />
+      </DockPanel>
+      <CheckBox DockPanel.Dock="Bottom" Margin="0,6,0,0" Content="{l:Tr ShowCompanions}" IsChecked="{Binding ShowCompanions}" />
+      <Panel>
+        <rice:RiceEmptyState Icon="{x:Static icons:MaterialIconKind.FolderOpenOutline}" IconSize="48"
+                             IsVisible="{Binding !HasModels}"
+                             Title="{l:Tr NoModels}" Description="{l:Tr NoModelsHint}" />
+        <ListBox ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}"
+                 Background="Transparent" IsVisible="{Binding HasModels}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ModelItemViewModel">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" ToolTip.Tip="{Binding Name}">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                  <TextBlock Classes="muted" FontSize="11" Text="{Binding Details}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Border Grid.Column="1" Classes="badge" Classes.good="{Binding IsGood}"
+                        Classes.warning="{Binding IsWarning}" Classes.bad="{Binding IsBad}"
+                        ToolTip.Tip="{Binding BadgeToolTip}">
+                  <TextBlock Text="{Binding Badge}" />
+                </Border>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Panel>
+    </DockPanel>
+
+    <!-- Devices and settings -->
+    <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="4,12,12,16" Spacing="12">
+        <DockPanel IsVisible="{Binding HasModel}">
+          <Button DockPanel.Dock="Right" Content="{l:Tr ResetProfile}" Command="{Binding ResetProfileCommand}" VerticalAlignment="Center" />
+          <StackPanel>
+            <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding ModelTitle}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="muted" Text="{Binding ModelDetails}" />
+          </StackPanel>
+        </DockPanel>
+
+        <rice:RiceGroupBox Header="{l:Tr Devices}" Icon="{x:Static icons:MaterialIconKind.ExpansionCardVariant}">
+          <StackPanel Spacing="6">
+            <ItemsControl ItemsSource="{Binding Gpus}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:GpuItemViewModel">
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10" Margin="0,3">
+                    <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Id}" />
+                    <StackPanel Grid.Column="1" Spacing="3">
+                      <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <c:MemoryBar Height="6" Total="{Binding TotalMiB}" Used="{Binding UsedMiB}" />
+                      <TextBlock Classes="muted" FontSize="11" Text="{Binding Details}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Width="200" TextAlignment="Right" Text="{Binding MemoryText}" VerticalAlignment="Center" />
+                    <NumericUpDown Grid.Column="3" Width="120" Minimum="0" Increment="1" FormatString="0.##"
+                                   Value="{Binding Share}" VerticalAlignment="Center" IsEnabled="{Binding IsSelected}"
+                                   ToolTip.Tip="{l:Tr ShareHint}"
+                                   IsVisible="{Binding $parent[UserControl].((vm:LaunchViewModel)DataContext).IsManualSplit}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock IsVisible="{Binding !HasGpus}" Classes="muted" Text="{l:Tr NoDevices}" TextWrapping="Wrap" />
+            <TextBlock FontWeight="SemiBold" Text="{Binding AvailableMemoryText}" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="16" IsVisible="{Binding CanSplit}">
+              <CheckBox Content="{l:Tr AutomaticSplit}" IsChecked="{Binding Editor.AutomaticSplit}" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{l:Tr SplitMode}" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding Editor.SplitModes}" SelectedItem="{Binding Editor.SplitMode}" MinWidth="100" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </rice:RiceGroupBox>
+
+        <rice:RiceGroupBox Header="{l:Tr ContextAndCache}" Icon="{x:Static icons:MaterialIconKind.TextBoxOutline}">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,170" ColumnSpacing="12">
+              <StackPanel>
+                <TextBlock Classes="label" Text="{l:Tr ContextSize}" />
+                <Slider Minimum="512" Maximum="{Binding Editor.ContextMaximum}" Value="{Binding Editor.ContextSize}"
+                        TickFrequency="256" IsSnapToTickEnabled="True" LargeChange="8192" SmallChange="512" />
+              </StackPanel>
+              <NumericUpDown Grid.Column="1" VerticalAlignment="Bottom" Minimum="0" Maximum="{Binding Editor.ContextMaximum}"
+                             Increment="4096" FormatString="0" Value="{Binding Editor.ContextSize}" />
+            </Grid>
+            <UniformGrid Columns="3" ColumnSpacing="12" RowSpacing="10">
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr CacheTypeK}" /><ComboBox ItemsSource="{Binding Editor.CacheTypes}" SelectedItem="{Binding Editor.CacheTypeK}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr CacheTypeV}" /><ComboBox ItemsSource="{Binding Editor.CacheTypes}" SelectedItem="{Binding Editor.CacheTypeV}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr FlashAttention}" /><ComboBox ItemsSource="{Binding Editor.FlashAttentionModes}" SelectedItem="{Binding Editor.FlashAttention}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr BatchSize}" /><NumericUpDown Minimum="32" Maximum="16384" Increment="256" FormatString="0" Value="{Binding Editor.BatchSize}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr UBatchSize}" /><NumericUpDown Minimum="32" Maximum="16384" Increment="128" FormatString="0" Value="{Binding Editor.UBatchSize}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr Parallel}" /><NumericUpDown Minimum="1" Maximum="64" FormatString="0" Value="{Binding Editor.Parallel}" /></StackPanel>
+            </UniformGrid>
+            <StackPanel Orientation="Horizontal" Spacing="16">
+              <CheckBox Content="{l:Tr KvOffload}" IsChecked="{Binding Editor.KvOffload}" />
+              <CheckBox Content="{l:Tr KvUnified}" IsChecked="{Binding Editor.KvUnified}" />
+            </StackPanel>
+          </StackPanel>
+        </rice:RiceGroupBox>
+
+        <rice:RiceGroupBox Header="{l:Tr Offload}" Icon="{x:Static icons:MaterialIconKind.Layers}">
+          <StackPanel Spacing="10">
+            <CheckBox Content="{l:Tr AllGpuLayers}" IsChecked="{Binding Editor.AllGpuLayers}" />
+            <UniformGrid Columns="3" ColumnSpacing="12" RowSpacing="10">
+              <StackPanel IsEnabled="{Binding !Editor.AllGpuLayers}"><TextBlock Classes="label" Text="{l:Tr GpuLayers}" /><NumericUpDown Minimum="0" Maximum="{Binding Editor.LayerMaximum}" FormatString="0" Value="{Binding Editor.GpuLayers}" /></StackPanel>
+              <StackPanel IsEnabled="{Binding Editor.IsMoe}"><TextBlock Classes="label" Text="{l:Tr CpuMoeLayers}" /><NumericUpDown Minimum="0" Maximum="{Binding Editor.LayerMaximum}" FormatString="0" Value="{Binding Editor.CpuMoeLayers}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr LoadMode}" /><ComboBox ItemsSource="{Binding Editor.LoadModes}" SelectedItem="{Binding Editor.LoadMode}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr Threads}" /><NumericUpDown Minimum="1" Maximum="256" FormatString="0" Value="{Binding Editor.Threads}" /></StackPanel>
+            </UniformGrid>
+          </StackPanel>
+        </rice:RiceGroupBox>
+
+        <rice:RiceGroupBox Header="{l:Tr Companions}" Icon="{x:Static icons:MaterialIconKind.PuzzleOutline}">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <StackPanel>
+                <TextBlock Classes="label" Text="{l:Tr Mmproj}" />
+                <ComboBox ItemsSource="{Binding Editor.MmprojChoices}" SelectedItem="{Binding Editor.Mmproj}">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:FileChoice"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <CheckBox Grid.Column="1" VerticalAlignment="Bottom" Content="{l:Tr MmprojOffload}" IsChecked="{Binding Editor.MmprojOffload}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,2*" ColumnSpacing="12">
+              <StackPanel>
+                <TextBlock Classes="label" Text="{l:Tr SpecType}" />
+                <ComboBox ItemsSource="{Binding Editor.SpecTypes}" SelectedItem="{Binding Editor.SpecType}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" IsEnabled="{Binding Editor.UsesSpeculation}">
+                <TextBlock Classes="label" Text="{l:Tr DraftModel}" />
+                <ComboBox ItemsSource="{Binding Editor.DraftChoices}" SelectedItem="{Binding Editor.Draft}">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:FileChoice"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+            <UniformGrid Columns="3" ColumnSpacing="12" IsVisible="{Binding Editor.UsesSpeculation}">
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr SpecNMax}" /><NumericUpDown Minimum="1" Maximum="32" FormatString="0" Value="{Binding Editor.SpecNMax}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr DraftCacheTypeK}" /><ComboBox ItemsSource="{Binding Editor.CacheTypes}" SelectedItem="{Binding Editor.DraftCacheTypeK}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr DraftCacheTypeV}" /><ComboBox ItemsSource="{Binding Editor.CacheTypes}" SelectedItem="{Binding Editor.DraftCacheTypeV}" /></StackPanel>
+            </UniformGrid>
+          </StackPanel>
+        </rice:RiceGroupBox>
+
+        <rice:RiceGroupBox Header="{l:Tr SamplingAndReasoning}" Icon="{x:Static icons:MaterialIconKind.Tune}">
+          <StackPanel Spacing="10">
+            <UniformGrid Columns="3" ColumnSpacing="12" RowSpacing="10">
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr Temperature}" /><NumericUpDown Minimum="0" Maximum="5" Increment="0.05" FormatString="0.##" Value="{Binding Editor.Temperature}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="Top-K" /><NumericUpDown Minimum="0" Maximum="1000" FormatString="0" Value="{Binding Editor.TopK}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="Top-P" /><NumericUpDown Minimum="0" Maximum="1" Increment="0.01" FormatString="0.###" Value="{Binding Editor.TopP}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr RepeatPenalty}" /><NumericUpDown Minimum="0" Maximum="3" Increment="0.05" FormatString="0.##" Value="{Binding Editor.RepeatPenalty}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr PresencePenalty}" /><NumericUpDown Minimum="-2" Maximum="2" Increment="0.1" FormatString="0.##" Value="{Binding Editor.PresencePenalty}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr Reasoning}" /><ComboBox ItemsSource="{Binding Editor.ReasoningModes}" SelectedItem="{Binding Editor.Reasoning}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr ReasoningEffort}" /><ComboBox ItemsSource="{Binding Editor.ReasoningEfforts}" SelectedItem="{Binding Editor.ReasoningEffort}" /></StackPanel>
+            </UniformGrid>
+            <CheckBox Content="{l:Tr ReasoningPreserve}" IsChecked="{Binding Editor.ReasoningPreserve}" />
+          </StackPanel>
+        </rice:RiceGroupBox>
+
+        <rice:RiceGroupBox Header="{l:Tr Server}" Icon="{x:Static icons:MaterialIconKind.ServerNetwork}">
+          <StackPanel Spacing="10">
+            <UniformGrid Columns="3" ColumnSpacing="12" RowSpacing="10">
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr Host}" /><TextBox Text="{Binding Editor.Host}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr Port}" /><NumericUpDown Minimum="1" Maximum="65535" FormatString="0" Value="{Binding Editor.Port}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr Alias}" /><TextBox Text="{Binding Editor.Alias}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr ApiKey}" /><TextBox PasswordChar="•" Text="{Binding Editor.ApiKey}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr CacheReuse}" /><NumericUpDown Minimum="0" Maximum="65536" Increment="64" FormatString="0" Value="{Binding Editor.CacheReuse}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr CacheRam}" /><NumericUpDown Minimum="-1" Maximum="1048576" Increment="1024" FormatString="0" Value="{Binding Editor.CacheRamMiB}" /></StackPanel>
+              <StackPanel><TextBlock Classes="label" Text="{l:Tr CheckpointMinStep}" /><NumericUpDown Minimum="0" Maximum="1048576" Increment="256" FormatString="0" Value="{Binding Editor.CheckpointMinStep}" /></StackPanel>
+            </UniformGrid>
+            <CheckBox Content="{l:Tr Metrics}" IsChecked="{Binding Editor.Metrics}" />
+            <StackPanel><TextBlock Classes="label" Text="{l:Tr ExtraArguments}" /><TextBox FontFamily="monospace" Text="{Binding Editor.ExtraArguments}" /></StackPanel>
+          </StackPanel>
+        </rice:RiceGroupBox>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Estimate -->
+    <Border Grid.Column="2" Background="{DynamicResource RiceSurfaceBrush}" BorderBrush="{DynamicResource RiceBorderBrush}"
+            BorderThickness="1,0,0,0">
+      <DockPanel>
+        <rice:RiceProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Thickness="2" Background="Transparent"
+                              Opacity="{Binding IsEstimating, Converter={x:Static c:BoolToOpacity.Instance}}" />
+        <StackPanel DockPanel.Dock="Bottom" Margin="16,8,16,16" Spacing="8">
+          <rice:RiceInfoBar Kind="Info" Title="{l:Tr BuildInProgress}" IsClosable="False" IsVisible="{Binding IsBuilding}" />
+          <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="10"
+                  Command="{Binding StartCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <mi:MaterialIcon Kind="Play" />
+              <TextBlock Text="{l:Tr Start}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="16,12" Spacing="14">
+            <TextBlock FontSize="18" FontWeight="SemiBold" Text="{l:Tr Estimate}" />
+            <TextBlock Classes="muted" IsVisible="{Binding !HasEstimate}" Text="{l:Tr EstimatePending}" />
+            <ContentControl Content="{Binding Estimate}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:EstimateViewModel">
+                  <StackPanel Spacing="14">
+                    <rice:RiceInfoBar Kind="{Binding Kind}" Title="{Binding Title}" Message="{Binding Message}" IsClosable="False" />
+                    <Button IsVisible="{Binding HasSuggestion}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            Content="{l:Tr ApplySuggestion}"
+                            Command="{Binding $parent[UserControl].((vm:LaunchViewModel)DataContext).ApplySuggestionCommand}" />
+
+                    <rice:RiceCard IsVisible="{Binding HasMaxContext}" Padding="14">
+                      <StackPanel Spacing="4">
+                        <TextBlock Classes="muted" Text="{l:Tr MaxContext}" />
+                        <DockPanel>
+                          <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="{l:Tr Apply}" IsEnabled="{Binding CanApplyMaxContext}"
+                                  Command="{Binding $parent[UserControl].((vm:LaunchViewModel)DataContext).ApplyMaxContextCommand}" />
+                          <TextBlock FontSize="28" FontWeight="SemiBold" Text="{Binding MaxContextText}" />
+                        </DockPanel>
+                        <TextBlock Classes="muted" FontSize="12" Text="{Binding MaxContextHint}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </rice:RiceCard>
+
+                    <StackPanel Spacing="12" IsVisible="{Binding HasDevices}">
+                      <TextBlock FontWeight="SemiBold" Text="{l:Tr MemoryNeeded}" />
+                      <WrapPanel ItemSpacing="12" LineSpacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="5"><Border Classes="swatch" Background="{DynamicResource MemoryUsedBrush}" /><TextBlock FontSize="12" Text="{l:Tr SegmentUsed}" /></StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5"><Border Classes="swatch" Background="{DynamicResource MemoryModelBrush}" /><TextBlock FontSize="12" Text="{l:Tr SegmentModel}" /></StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5"><Border Classes="swatch" Background="{DynamicResource MemoryContextBrush}" /><TextBlock FontSize="12" Text="{l:Tr SegmentContext}" /></StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5"><Border Classes="swatch" Background="{DynamicResource MemoryComputeBrush}" /><TextBlock FontSize="12" Text="{l:Tr SegmentCompute}" /></StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5"><Border Classes="swatch" Background="{DynamicResource MemoryExtraBrush}" /><TextBlock FontSize="12" Text="{l:Tr SegmentExtra}" /></StackPanel>
+                      </WrapPanel>
+                      <ItemsControl ItemsSource="{Binding Devices}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:DeviceNeedViewModel">
+                            <StackPanel Spacing="4" ToolTip.Tip="{Binding Breakdown}" Background="Transparent">
+                              <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="12" Text="{Binding SplitText}" />
+                                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                              </DockPanel>
+                              <c:MemoryBar Total="{Binding Total}" Used="{Binding Used}" Model="{Binding Model}"
+                                           Context="{Binding Context}" Compute="{Binding Compute}" Extra="{Binding Extra}"
+                                           Budget="{Binding Budget}" />
+                              <DockPanel>
+                                <mi:MaterialIcon DockPanel.Dock="Left" Kind="AlertCircle" Margin="0,0,4,0" Foreground="{DynamicResource RiceDangerBrush}" IsVisible="{Binding IsOver}" />
+                                <TextBlock FontSize="12" Text="{Binding Summary}" />
+                              </DockPanel>
+                              <TextBlock Classes="muted" FontSize="11" Text="{Binding Breakdown}" TextWrapping="Wrap" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock IsVisible="{Binding HasNote}" Classes="muted" FontSize="12" Text="{Binding Note}" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="4" IsVisible="{Binding HasCacheTypes}">
+                      <TextBlock FontWeight="SemiBold" Text="{l:Tr ContextByCacheType}" />
+                      <ItemsControl ItemsSource="{Binding CacheTypes}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:CacheTypeContext">
+                            <Grid ColumnDefinitions="70,*,Auto">
+                              <TextBlock Text="{Binding Type}" FontFamily="monospace" />
+                              <TextBlock Grid.Column="1" Text="{Binding Context}" />
+                              <mi:MaterialIcon Grid.Column="2" Kind="Check" IsVisible="{Binding IsCurrent}" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+
+            <Expander Header="{l:Tr CommandLine}" HorizontalAlignment="Stretch">
+              <StackPanel Spacing="8">
+                <SelectableTextBlock FontFamily="monospace" FontSize="11" Text="{Binding CommandPreview}" TextWrapping="Wrap" />
+                <Button Content="{l:Tr Copy}" Command="{Binding CopyCommandCommand}" />
+              </StackPanel>
+            </Expander>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>
