@@ -32,6 +32,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
             await RefreshHardwareAsync();
             launch.Reestimate();
         };
+        settings.Radiance.InstallationChanged += (_, _) => launch.Reestimate();
+        // A conversion fills the cache.
+        manager.Changed += (_, _) => Dispatcher.UIThread.Post(settings.RefreshConversionCache);
         Localizer.Instance.LanguageChanged += (_, _) =>
         {
             launch.RefreshTexts();
@@ -57,7 +60,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var timer = new DispatcherTimer(HardwareInterval, DispatcherPriority.Background,
             async (_, _) => await RefreshHardwareAsync());
         timer.Start();
-        _ = Settings.Llama.InitializeAsync();
+        foreach (var engine in Settings.Engines)
+            _ = engine.InitializeAsync();
     }
 
     private async Task RefreshHardwareAsync()
@@ -85,9 +89,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var running = _manager.Running.Count;
         if (running > 0 && !await _dialogs.ConfirmAsync(string.Format(Strings.CloseWithRunning, running), Strings.StopAndClose))
             return false;
-        if (Settings.Llama.IsChanging && !await _dialogs.ConfirmAsync(Strings.CloseWhileBuilding, Strings.CancelAndClose))
+        if (Settings.Engines.Any(e => e.IsChanging)
+            && !await _dialogs.ConfirmAsync(Strings.CloseWhileBuilding, Strings.CancelAndClose))
             return false;
-        await Settings.Llama.CancelAsync();
+        await Task.WhenAll(Settings.Engines.Select(e => e.CancelAsync()));
         Launch.Save();
         await _manager.StopAllAsync();
         return true;

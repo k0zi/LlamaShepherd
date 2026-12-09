@@ -1,7 +1,7 @@
 namespace LlamaShepherd.Core.Launch;
 
 /// <summary>The binary is being built right now.</summary>
-public sealed class BuildInProgressException() : IOException("llama.cpp is being built");
+public sealed class BuildInProgressException() : IOException("the engine is being built");
 
 /// <summary>
 /// Keeps binaries from being started while they are built: a half finished set of libraries crashes or gives wrong
@@ -11,21 +11,26 @@ public sealed class BuildGate
 {
     private readonly Lock _lock = new();
     private readonly List<string> _used = [];
-    private string? _directory;
-    private TaskCompletionSource? _unused;
+    private readonly Dictionary<string, TaskCompletionSource> _building = new(StringComparer.Ordinal);
 
-    /// <summary>The directory that is being built; <c>null</c> when none is.</summary>
-    public string? Directory
+    /// <summary>The directories that are being built.</summary>
+    public IReadOnlyList<string> Directories
     {
         get
         {
             lock (_lock)
-                return _directory;
+                return [.. _building.Keys];
         }
     }
 
     /// <summary>Raised on any thread, when a build begins or ends.</summary>
     public event EventHandler? Changed;
+
+    public bool IsBuilding(string directory)
+    {
+        lock (_lock)
+            return _building.ContainsKey(Path.TrimEndingDirectorySeparator(directory));
+    }
 
     /// <summary>The file is used until the result is disposed.</summary>
     /// <exception cref="BuildInProgressException" />
@@ -33,7 +38,7 @@ public sealed class BuildGate
     {
         lock (_lock)
         {
-            if (_directory is { } directory && IsInside(fileName, directory))
+            if (_building.Keys.Any(d => IsInside(fileName, d)))
                 throw new BuildInProgressException();
             _used.Add(fileName);
         }
@@ -41,21 +46,22 @@ public sealed class BuildGate
     }
 
     /// <summary>Closes the directory, and waits until the files in it are no longer used.</summary>
-    /// <exception cref="BuildInProgressException" />
+    /// <exception cref="BuildInProgressException">The directory is being built already.</exception>
     public async Task<IDisposable> BeginBuildAsync(string directory, CancellationToken cancellationToken)
     {
+        directory = Path.TrimEndingDirectorySeparator(directory);
         Task unused;
         lock (_lock)
         {
-            if (_directory is not null)
+            if (_building.ContainsKey(directory))
                 throw new BuildInProgressException();
-            _directory = directory;
-            _unused = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            unused = _unused.Task;
+            var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            _building.Add(directory, completion);
+            unused = completion.Task;
             CompleteWhenUnused();
         }
         Changed?.Invoke(this, EventArgs.Empty);
-        var release = new Release(EndBuild);
+        var release = new Release(() => EndBuild(directory));
         try
         {
             await unused.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -77,24 +83,24 @@ public sealed class BuildGate
         }
     }
 
-    private void EndBuild()
+    private void EndBuild(string directory)
     {
         lock (_lock)
-        {
-            _directory = null;
-            _unused = null;
-        }
+            _building.Remove(directory);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private void CompleteWhenUnused()
     {
-        if (_directory is { } directory && !_used.Exists(f => IsInside(f, directory)))
-            _unused?.TrySetResult();
+        foreach (var (directory, completion) in _building)
+        {
+            if (!_used.Exists(f => IsInside(f, directory)))
+                completion.TrySetResult();
+        }
     }
 
     private static bool IsInside(string fileName, string directory) =>
-        fileName.StartsWith(Path.TrimEndingDirectorySeparator(directory) + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+        fileName.StartsWith(directory + Path.DirectorySeparatorChar, StringComparison.Ordinal);
 
     private sealed class Release(Action action) : IDisposable
     {

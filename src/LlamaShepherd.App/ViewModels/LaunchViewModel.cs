@@ -40,9 +40,17 @@ public sealed partial class LaunchViewModel : ObservableObject
         _instances = instances;
         _dialogs = dialogs;
         Editor.Changed += (_, _) => OnEditorChanged();
+        Editor.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(ProfileEditorViewModel.Engine))
+                return;
+            IsBuilding = _workspace.IsBuildingEngine(Editor.Engine);
+            OnPropertyChanged(nameof(IsRadiance));
+            OnPropertyChanged(nameof(IsManualSplit));
+        };
         workspace.ModelsChanged += (_, _) => ShowModels();
         workspace.HardwareChanged += (_, _) => ShowHardware();
-        gate.Changed += (_, _) => Dispatcher.UIThread.Post(() => IsBuilding = _workspace.IsBuilding);
+        gate.Changed += (_, _) => Dispatcher.UIThread.Post(() => IsBuilding = _workspace.IsBuildingEngine(Editor.Engine));
         instances.Changed += (_, _) => Dispatcher.UIThread.Post(() => ScheduleEstimate());
     }
 
@@ -70,7 +78,7 @@ public sealed partial class LaunchViewModel : ObservableObject
 
     [ObservableProperty] private bool _isEstimating;
 
-    /// <summary>llama.cpp is being built.</summary>
+    /// <summary>The engine of the model is being built.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(StartCommand))]
     private bool _isBuilding;
@@ -78,6 +86,23 @@ public sealed partial class LaunchViewModel : ObservableObject
     [ObservableProperty] private string _commandPreview = "";
 
     [ObservableProperty] private string _availableMemoryText = "";
+
+    /// <summary>Why radiance cannot start with these settings.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRadianceError))]
+    private string _radianceError = "";
+
+    /// <summary>What happens to the model at the start with radiance.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRadianceNote))]
+    private string _radianceNote = "";
+
+    /// <summary>The model is started with radiance, which is not estimated.</summary>
+    public bool IsRadiance => Editor.IsRadiance;
+
+    public bool HasRadianceError => RadianceError.Length > 0;
+
+    public bool HasRadianceNote => RadianceNote.Length > 0;
 
     public bool HasModel => SelectedModel is not null;
 
@@ -94,7 +119,7 @@ public sealed partial class LaunchViewModel : ObservableObject
     /// <summary>More than one device, so the layers are divided.</summary>
     public bool CanSplit => Gpus.Count(g => g.IsSelected) > 1;
 
-    public bool IsManualSplit => CanSplit && !Editor.AutomaticSplit;
+    public bool IsManualSplit => CanSplit && !Editor.AutomaticSplit && !Editor.IsRadiance;
 
     // ---- Models ----
 
@@ -299,6 +324,13 @@ public sealed partial class LaunchViewModel : ObservableObject
         try
         {
             await Task.Delay(delay, cancellation.Token);
+            if (Editor.IsRadiance)
+            {
+                ShowRadiance(model.Entry);
+                return;
+            }
+            RadianceError = "";
+            RadianceNote = "";
             var request = CreateRequest(model.Entry);
             IsEstimating = true;
             _estimatedFree = [.. _workspace.Hardware.Devices.Select(d => d.FreeMiB),
@@ -307,7 +339,7 @@ public sealed partial class LaunchViewModel : ObservableObject
             if (cancellation.IsCancellationRequested)
                 return;
             Estimate = new EstimateViewModel(result, request.Profile);
-            CommandPreview = CommandLine.Join([_workspace.Llama.Server, .. ArgumentBuilder.Server(result.Profile)]);
+            CommandPreview = ServerLaunch.LlamaCpp(_workspace.Llama, result.Profile).Preview;
             if (result.Verdict is Verdict.NotRunnable)
                 model.Estimate = result;
         }
@@ -320,6 +352,26 @@ public sealed partial class LaunchViewModel : ObservableObject
             if (_estimateCancellation == cancellation)
                 IsEstimating = false;
         }
+    }
+
+    /// <summary>radiance has no estimate; what it will run, and what is wrong.</summary>
+    private void ShowRadiance(ModelEntry model)
+    {
+        Estimate = null;
+        var profile = CurrentProfile(model);
+        try
+        {
+            CommandPreview = _workspace.CreateLaunch(profile).Preview;
+            RadianceError = "";
+        }
+        catch (LaunchException ex)
+        {
+            CommandPreview = "";
+            RadianceError = ex.Message;
+        }
+        RadianceNote = !_workspace.NeedsConversion(model.Path) ? ""
+            : _workspace.Conversion.IsCached(model.Path) ? Strings.RadianceConverted
+            : string.Format(Strings.RadianceWillConvert, Format.GiB(model.SizeBytes / (1024.0 * 1024)));
     }
 
     // ---- Badges of the model list ----
@@ -422,6 +474,11 @@ public sealed partial class LaunchViewModel : ObservableObject
         if (SelectedModel is not { } model)
             return;
         Save();
+        if (Editor.IsRadiance)
+        {
+            await StartRadianceAsync(model);
+            return;
+        }
 
         try
         {
@@ -442,8 +499,39 @@ public sealed partial class LaunchViewModel : ObservableObject
             var port = _instances.FindFreePort(request.Profile.Port);
             if (port != request.Profile.Port)
                 RiceToast.ShowInfo(string.Format(Strings.PortInUse, request.Profile.Port, port));
-            await _instances.StartAsync(estimate.Profile with { Port = port }, model.Name, _workspace.Llama, estimate);
+            var profile = estimate.Profile with { Port = port };
+            await _instances.StartAsync(profile, model.Name, _workspace.CreateLaunch(profile), estimate);
             Started?.Invoke(this, EventArgs.Empty);
+        }
+        catch (BuildInProgressException)
+        {
+            RiceToast.ShowError(Strings.BuildInProgress);
+        }
+    }
+
+    /// <summary>Without an estimate: radiance plans its memory itself, with the reserves as headroom.</summary>
+    private async Task StartRadianceAsync(ModelItemViewModel model)
+    {
+        var radiance = _workspace.Radiance;
+        if (!radiance.HasServer)
+        {
+            RiceToast.ShowError(string.Format(Strings.ServerNotFound, radiance.Server));
+            return;
+        }
+        try
+        {
+            var profile = CurrentProfile(model.Entry);
+            var port = _instances.FindFreePort(profile.Port);
+            if (port != profile.Port)
+                RiceToast.ShowInfo(string.Format(Strings.PortInUse, profile.Port, port));
+            profile = profile with { Port = port };
+            await _instances.StartAsync(profile, model.Name, _workspace.CreateLaunch(profile),
+                new Dictionary<string, double>());
+            Started?.Invoke(this, EventArgs.Empty);
+        }
+        catch (LaunchException ex)
+        {
+            RiceToast.ShowError(ex.Message);
         }
         catch (BuildInProgressException)
         {

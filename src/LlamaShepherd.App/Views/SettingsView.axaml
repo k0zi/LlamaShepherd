@@ -5,6 +5,7 @@
              xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              xmlns:l="using:LlamaShepherd.App.Localization"
              xmlns:vm="using:LlamaShepherd.App.ViewModels"
+             xmlns:v="using:LlamaShepherd.App.Views"
              x:Class="LlamaShepherd.App.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
   <ScrollViewer>
@@ -31,38 +32,21 @@
         </StackPanel>
       </rice:RiceGroupBox>
 
-      <rice:RiceGroupBox Header="{l:Tr LlamaDirectory}" Icon="{x:Static icons:MaterialIconKind.Console}">
-        <StackPanel Spacing="10" DataContext="{Binding Llama}" x:DataType="vm:LlamaSourceViewModel">
+      <rice:RiceGroupBox Header="llama.cpp" Icon="{x:Static icons:MaterialIconKind.Console}">
+        <v:EngineSourceView DataContext="{Binding Llama}" />
+      </rice:RiceGroupBox>
+
+      <rice:RiceGroupBox Header="radiance" Icon="{x:Static icons:MaterialIconKind.Console}">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:Tr RadianceHint}" />
+          <v:EngineSourceView DataContext="{Binding Radiance}" />
           <DockPanel>
-            <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{l:Tr Choose}" Command="{Binding ChooseCommand}" />
-            <TextBox IsReadOnly="True" Text="{Binding Directory, Mode=OneWay}" />
-          </DockPanel>
-          <rice:RiceInfoBar Kind="{Binding StatusKind}" Title="{Binding StatusTitle}" Message="{Binding StatusMessage}" IsClosable="False"
-                            IsVisible="{Binding !IsChanging}" />
-          <rice:RiceInfoBar Kind="Error" Title="{Binding ErrorText}" IsClosable="False" IsVisible="{Binding HasError}" />
-          <SelectableTextBlock Classes="muted" FontSize="12" Text="{Binding Details}" TextWrapping="Wrap"
-                               IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-          <WrapPanel ItemSpacing="8" LineSpacing="8">
-            <Button Classes="accent" Content="{l:Tr DownloadAndBuild}" Command="{Binding DownloadCommand}" IsVisible="{Binding CanDownload}" />
-            <Button Classes="accent" Content="{l:Tr UpdateAndBuild}" Command="{Binding UpdateCommand}" IsVisible="{Binding CanUpdate}" />
-            <Button Content="{l:Tr CheckForUpdate}" Command="{Binding CheckCommand}" IsVisible="{Binding CanCheck}" />
-            <Button Classes.accent="{Binding NeedsBuild}" Content="{l:Tr Build}" Command="{Binding BuildCommand}" IsVisible="{Binding CanBuild}" />
-          </WrapPanel>
-          <StackPanel Spacing="6" IsVisible="{Binding IsBusy}">
-            <DockPanel>
-              <Button DockPanel.Dock="Right" Content="{l:Tr Cancel}" Command="{Binding StopCommand}" />
-              <TextBlock VerticalAlignment="Center" Text="{Binding StepText}" />
-            </DockPanel>
-            <rice:RiceProgressBar Maximum="1" Value="{Binding Fraction}" IsIndeterminate="{Binding IsIndeterminate}" Thickness="6" />
-          </StackPanel>
-          <Expander Header="{l:Tr Log}" HorizontalAlignment="Stretch" IsVisible="{Binding HasLog}">
-            <StackPanel Spacing="8">
-              <ScrollViewer Name="BuildLogScroll" MaxHeight="260" HorizontalScrollBarVisibility="Auto">
-                <SelectableTextBlock FontFamily="monospace" FontSize="11" Text="{Binding LogText}" />
-              </ScrollViewer>
-              <Button Content="{l:Tr Copy}" Command="{Binding CopyLogCommand}" />
+            <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{l:Tr ClearConversionCache}" Command="{Binding ClearConversionCacheCommand}" />
+            <StackPanel>
+              <TextBlock Classes="label" Text="{l:Tr ConversionCache}" />
+              <SelectableTextBlock Classes="muted" FontSize="12" Text="{Binding ConversionCacheText}" TextWrapping="Wrap" />
             </StackPanel>
-          </Expander>
+          </DockPanel>
         </StackPanel>
       </rice:RiceGroupBox>
 

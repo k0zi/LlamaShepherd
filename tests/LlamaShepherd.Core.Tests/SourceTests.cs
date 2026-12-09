@@ -10,7 +10,7 @@ public sealed class SourceTests : IDisposable
     private readonly string _root = Directory.CreateTempSubdirectory("llamashepherd-source").FullName;
     private readonly BuildGate _gate = new();
     private readonly List<string> _log = [];
-    private readonly LlamaSource _source;
+    private readonly EngineSource _source;
 
     public SourceTests()
     {
@@ -19,7 +19,8 @@ public sealed class SourceTests : IDisposable
         Write("upstream/.gitignore", "/build*\n");
         Git("upstream", "init", "-q", "-b", "master");
         Commit("upstream", "first");
-        _source = new LlamaSource(new ToolRunner(_gate), new CommandRunner(), _gate, "file://" + At("upstream"));
+        _source = new EngineSource(EngineDefinition.LlamaCpp, new ToolRunner(_gate), new CommandRunner(), _gate,
+            "file://" + At("upstream"));
     }
 
     public void Dispose() => Directory.Delete(_root, recursive: true);
@@ -40,7 +41,7 @@ public sealed class SourceTests : IDisposable
         Assert.Equal(Head("upstream"), state.Head);
         Assert.True(state.NeedsBuild);
         Assert.False(state.CanUpdate);
-        Assert.Equal(LlamaSource.DefaultScript, File.ReadAllText(At("clone/build_vulkan.sh")));
+        Assert.Equal(EngineDefinition.LlamaCpp.DefaultScript, File.ReadAllText(At("clone/build_vulkan.sh")));
         Assert.Equal(0, state.Modified);
     }
 
@@ -136,7 +137,7 @@ public sealed class SourceTests : IDisposable
         Assert.True(state.HasBinaries);
         Assert.False(state.NeedsBuild);
         Assert.Contains(_log, l => l.Contains("jobs", StringComparison.Ordinal) && !l.EndsWith("jobs ", StringComparison.Ordinal));
-        Assert.Null(_gate.Directory);
+        Assert.Empty(_gate.Directories);
 
         Publish("2");
         await _source.FetchAsync(At("clone"), Log, CancellationToken.None);
@@ -154,7 +155,7 @@ public sealed class SourceTests : IDisposable
         await AssertError(SourceError.CommandFailed, () => _source.BuildAsync(At("clone"), Log, CancellationToken.None));
         Assert.DoesNotContain("second step", _log);
         Assert.True((await Inspect()).IsBuildIncomplete);
-        Assert.Null(_gate.Directory);
+        Assert.Empty(_gate.Directories);
     }
 
     [Fact]
@@ -176,13 +177,13 @@ public sealed class SourceTests : IDisposable
         var pids = Lines().Where(l => l.StartsWith("self ", StringComparison.Ordinal)
             || l.StartsWith("child ", StringComparison.Ordinal)).Select(l => l.Split(' ')[1]).ToList();
         Assert.Equal(2, pids.Count);
-        Assert.NotNull(_gate.Directory);
+        Assert.NotEmpty(_gate.Directories);
 
         cancellation.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => build);
 
         await Until(() => pids.TrueForAll(p => !IsAlive(p)));
-        Assert.Null(_gate.Directory);
+        Assert.Empty(_gate.Directories);
         Assert.True((await Inspect()).IsBuildIncomplete);
     }
 
@@ -226,8 +227,56 @@ public sealed class SourceTests : IDisposable
         using (_gate.Use("git"))
             use.Dispose();
         using (await begin)
-            await Assert.ThrowsAsync<BuildInProgressException>(() => _gate.BeginBuildAsync("/y", CancellationToken.None));
+        {
+            Assert.True(_gate.IsBuilding("/x/bin/"));
+            await Assert.ThrowsAsync<BuildInProgressException>(() => _gate.BeginBuildAsync("/x/bin", CancellationToken.None));
+            // The other engine can be built at the same time.
+            using (await _gate.BeginBuildAsync("/y/bin", CancellationToken.None))
+                Assert.Equal(2, _gate.Directories.Count);
+            Assert.Throws<BuildInProgressException>(() => _gate.Use("/x/bin/llama-server"));
+            _gate.Use("/y/bin/radiance").Dispose();
+        }
         _gate.Use("/x/bin/llama-server").Dispose();
+    }
+
+    [Fact]
+    public async Task Radiance_remembers_the_commit_it_was_built_from()
+    {
+        Write("rad/CMakeLists.txt", "project(radiance)");
+        Write("rad/core/main.cpp", "1");
+        Write("rad/libquant/quant.cpp", "1");
+        Write("rad/.gitignore", "/build*/\n");
+        Git("rad", "init", "-q", "-b", "main");
+        Commit("rad", "first");
+        // The machine of the tests has no ROCm.
+        var engine = EngineDefinition.Radiance with { BuildTools = ["git", "bash", "nice"] };
+        var source = new EngineSource(engine, new ToolRunner(_gate), new CommandRunner(), _gate, "file://" + At("rad"));
+        var clone = At("radclone");
+
+        await source.CloneAsync(clone, Log, CancellationToken.None);
+        Assert.Equal(EngineDefinition.Radiance.DefaultScript, File.ReadAllText(At("radclone/build_radiance.sh")));
+        var state = await source.InspectAsync(clone, CancellationToken.None);
+        Assert.Equal(SourceKind.Repository, state.Kind);
+        Assert.Equal("main", state.Branch);
+        Assert.True(state.NeedsBuild);
+
+        File.WriteAllText(At("radclone/build_radiance.sh"),
+            "mkdir -p build/bin build/radiance_home\ntouch build/bin/radiance build/bin/rad-convert\n");
+        await source.BuildAsync(clone, Log, CancellationToken.None);
+        state = await source.InspectAsync(clone, CancellationToken.None);
+        Assert.True(state.HasBinaries);
+        Assert.Equal(Head("radclone"), state.Version?.Commit);
+        Assert.False(state.NeedsBuild);
+        Assert.Equal(0, state.Modified); // the script is not part of the source
+        Assert.Equal(Path.Combine(clone, "build", "radiance_home"), RadianceInstallation.Locate(clone).Home);
+
+        File.WriteAllText(At("rad/core/main.cpp"), "2");
+        Commit("rad", "second");
+        await source.FetchAsync(clone, Log, CancellationToken.None);
+        await source.UpdateAsync(clone, Log, CancellationToken.None);
+        state = await source.InspectAsync(clone, CancellationToken.None);
+        Assert.True(state.IsBuildOutdated);
+        Assert.True(state.NeedsBuild);
     }
 
     [Theory]
@@ -239,9 +288,9 @@ public sealed class SourceTests : IDisposable
 
     [Fact]
     public void Hides_credentials() =>
-        Assert.Equal("https://example.com/x.git", LlamaSource.WithoutCredentials("https://me:secret@example.com/x.git"));
+        Assert.Equal("https://example.com/x.git", EngineSource.WithoutCredentials("https://me:secret@example.com/x.git"));
 
-    private Task<LlamaSourceState> Inspect() => _source.InspectAsync(At("clone"), CancellationToken.None);
+    private Task<SourceState> Inspect() => _source.InspectAsync(At("clone"), CancellationToken.None);
 
     private Task Clone() => _source.CloneAsync(At("clone"), Log, CancellationToken.None);
 

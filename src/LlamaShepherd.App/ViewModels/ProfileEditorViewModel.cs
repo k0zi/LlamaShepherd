@@ -17,6 +17,10 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
 {
     private bool _loading;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRadiance), nameof(IsLlamaCpp))]
+    private string _engine = Core.Launch.Engine.LlamaCpp;
+
     [ObservableProperty] private int _contextSize = 32768;
     [ObservableProperty] private int _contextMaximum = 262144;
     [ObservableProperty] private string _cacheTypeK = "q8_0";
@@ -71,6 +75,14 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
     [ObservableProperty] private int _cacheRamMiB = 8192;
     [ObservableProperty] private int _checkpointMinStep = 1024;
     [ObservableProperty] private string _extraArguments = "";
+    [ObservableProperty] private string _radianceYaml = "";
+
+    public bool IsRadiance => Engine == Core.Launch.Engine.Radiance;
+
+    /// <summary>The settings that only llama.cpp knows can be changed.</summary>
+    public bool IsLlamaCpp => !IsRadiance;
+
+    public IReadOnlyList<string> Engines => Core.Launch.Engine.All;
 
     public bool UsesSpeculation => SpecType != SpeculativeType.None;
 
@@ -106,6 +118,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
                 .Concat(all.Where(m => m.Kind == ModelKind.Model && m.SizeBytes < model.SizeBytes / 2)), p.DraftModelPath);
 
             ApplyLimits(p.Parallel, model);
+            Engine = Core.Launch.Engine.All.Contains(p.Engine) ? p.Engine : Core.Launch.Engine.LlamaCpp;
             ContextSize = p.ContextSize;
             CacheTypeK = p.CacheTypeK;
             CacheTypeV = p.CacheTypeV;
@@ -146,6 +159,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
             CacheRamMiB = p.CacheRamMiB;
             CheckpointMinStep = p.CheckpointMinStep;
             ExtraArguments = p.ExtraArguments;
+            RadianceYaml = p.RadianceYaml;
         }
         finally
         {
@@ -160,6 +174,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
     public LaunchProfile ToProfile(string modelPath, IReadOnlyList<string> devices, IReadOnlyList<double> split) => new()
     {
         ModelPath = modelPath,
+        Engine = Engine,
         Devices = devices,
         TensorSplit = AutomaticSplit || devices.Count < 2 ? [] : split,
         ContextSize = ContextSize,
@@ -200,13 +215,15 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
         CacheRamMiB = CacheRamMiB,
         CheckpointMinStep = CheckpointMinStep,
         ExtraArguments = ExtraArguments,
+        RadianceYaml = RadianceYaml,
     };
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
         if (!_loading && e.PropertyName is not (nameof(ContextMaximum) or nameof(LayerMaximum) or nameof(IsMoe)
-                or nameof(MmprojChoices) or nameof(DraftChoices) or nameof(UsesSpeculation)))
+                or nameof(MmprojChoices) or nameof(DraftChoices) or nameof(UsesSpeculation) or nameof(IsRadiance)
+                or nameof(IsLlamaCpp)))
             Changed?.Invoke(this, EventArgs.Empty);
     }
 

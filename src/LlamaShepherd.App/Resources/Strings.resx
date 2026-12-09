@@ -380,7 +380,7 @@
     <value>Draft head (MTP), to be used with a model</value>
   </data>
   <data name="ServerNotFound" xml:space="preserve">
-    <value>llama-server was not found: {0}. Download or choose llama.cpp in the settings.</value>
+    <value>The server was not found: {0}. Download or choose the engine in the settings.</value>
   </data>
   <data name="StartAnyway" xml:space="preserve">
     <value>Start anyway?</value>
@@ -445,14 +445,11 @@
   <data name="IncludeSubdirectories" xml:space="preserve">
     <value>Include subdirectories</value>
   </data>
-  <data name="LlamaDirectory" xml:space="preserve">
-    <value>llama.cpp</value>
-  </data>
   <data name="LlamaMissing" xml:space="preserve">
-    <value>llama.cpp is not downloaded</value>
+    <value>{0} is not downloaded</value>
   </data>
   <data name="LlamaMissingHint" xml:space="preserve">
-    <value>It can be downloaded into this directory from {0} and built. About 1 GB.</value>
+    <value>It can be downloaded into this directory from {0} and built.</value>
   </data>
   <data name="LlamaBinaries" xml:space="preserve">
     <value>Finished build without source</value>
@@ -461,10 +458,10 @@
     <value>Choose a git clone, or an empty directory to download into, to have updates.</value>
   </data>
   <data name="LlamaOther" xml:space="preserve">
-    <value>There is no llama.cpp in this directory</value>
+    <value>There is no {0} in this directory</value>
   </data>
   <data name="LlamaOtherHint" xml:space="preserve">
-    <value>Choose a git clone, a directory with llama-server, or an empty directory to download into.</value>
+    <value>Choose a git clone, a directory with {0}, or an empty directory to download into.</value>
   </data>
   <data name="LlamaBuildIncomplete" xml:space="preserve">
     <value>The last build did not finish; build again</value>
@@ -482,7 +479,7 @@
     <value>Up to date</value>
   </data>
   <data name="LlamaUpdateFound" xml:space="preserve">
-    <value>llama.cpp: {0} new commit(s)</value>
+    <value>{0}: {1} new commit(s)</value>
   </data>
   <data name="LlamaNoUpstream" xml:space="preserve">
     <value>The branch ({0}) follows no remote branch, so it cannot be updated here.</value>
@@ -506,13 +503,13 @@
     <value>Binaries: {0}, {1}</value>
   </data>
   <data name="LlamaNoServer" xml:space="preserve">
-    <value>no llama-server</value>
+    <value>no {0}</value>
   </data>
   <data name="LlamaCancelled" xml:space="preserve">
     <value>Cancelled.</value>
   </data>
   <data name="LlamaBuildDone" xml:space="preserve">
-    <value>llama.cpp is built.</value>
+    <value>{0} is built.</value>
   </data>
   <data name="DownloadAndBuild" xml:space="preserve">
     <value>Download and build</value>
@@ -527,7 +524,7 @@
     <value>Build</value>
   </data>
   <data name="ConfirmDownload" xml:space="preserve">
-    <value>Download llama.cpp from {0} to {1}, and build it? The build runs the downloaded code and takes several minutes.</value>
+    <value>Download {2} from {0} to {1}, and build it? The build runs the downloaded code and takes several minutes.</value>
   </data>
   <data name="ConfirmUpdate" xml:space="preserve">
     <value>Apply {0} new commit(s) from {1}, and build? The build runs the downloaded code and takes several minutes.</value>
@@ -545,10 +542,10 @@
     <value>Building…</value>
   </data>
   <data name="BuildInProgress" xml:space="preserve">
-    <value>llama.cpp is being built; nothing can be started until it is done.</value>
+    <value>The engine is being built; it cannot be started until the build is done.</value>
   </data>
   <data name="CloseWhileBuilding" xml:space="preserve">
-    <value>llama.cpp is still being downloaded or built.</value>
+    <value>An engine is still being downloaded or built.</value>
   </data>
   <data name="CancelAndClose" xml:space="preserve">
     <value>Cancel it and close</value>
@@ -560,7 +557,7 @@
     <value>At least {0} GiB of free disk space is needed.</value>
   </data>
   <data name="ErrorMissingTools" xml:space="preserve">
-    <value>Not installed: {0}. Ubuntu: sudo apt install git build-essential cmake glslc libvulkan-dev spirv-headers</value>
+    <value>Not installed: {0}. {1}</value>
   </data>
   <data name="ErrorInUse" xml:space="preserve">
     <value>Programs of this build are running; stop them first: {0}</value>
@@ -572,7 +569,7 @@
     <value>The command failed, see the log: {0}</value>
   </data>
   <data name="ErrorNoBinaries" xml:space="preserve">
-    <value>The build ended without llama-server and llama-fit-params in {0}.</value>
+    <value>The build ended without {2} in {0}.</value>
   </data>
   <data name="Choose" xml:space="preserve">
     <value>Choose…</value>
@@ -606,5 +603,56 @@
   </data>
   <data name="StopAndClose" xml:space="preserve">
     <value>Stop and close</value>
+  </data>
+  <data name="LlamaToolsHint" xml:space="preserve">
+    <value>Ubuntu: sudo apt install git build-essential cmake glslc libvulkan-dev spirv-headers</value>
+  </data>
+  <data name="RadianceToolsHint" xml:space="preserve">
+    <value>radiance also needs ROCm (hipcc), CMake 3.21+ and Ninja; see its README.</value>
+  </data>
+  <data name="Engine" xml:space="preserve">
+    <value>Engine</value>
+  </data>
+  <data name="RadianceYaml" xml:space="preserve">
+    <value>More model keys for radiance (YAML)</value>
+  </data>
+  <data name="StatePreparing" xml:space="preserve">
+    <value>converting the model</value>
+  </data>
+  <data name="RadianceNoEstimate" xml:space="preserve">
+    <value>radiance plans its memory itself, so nothing is estimated. The reserves of the settings are its headroom.</value>
+  </data>
+  <data name="RadianceWillConvert" xml:space="preserve">
+    <value>The model is quantized, so radiance serves it after a conversion to .rad. It is done at the first start (about {0}) and may take minutes.</value>
+  </data>
+  <data name="RadianceConverted" xml:space="preserve">
+    <value>The model was converted to .rad before; that file is served.</value>
+  </data>
+  <data name="RadianceNoCard" xml:space="preserve">
+    <value>Select at least one GPU for radiance.</value>
+  </data>
+  <data name="RadianceCardCount" xml:space="preserve">
+    <value>radiance cannot divide a model among {0} cards, only among {1}.</value>
+  </data>
+  <data name="RadianceNoHipDevice" xml:space="preserve">
+    <value>A selected GPU is not visible to ROCm (HIP), so radiance cannot use it.</value>
+  </data>
+  <data name="ConverterMissing" xml:space="preserve">
+    <value>rad-convert is missing, so quantized models cannot be converted</value>
+  </data>
+  <data name="ConversionCache" xml:space="preserve">
+    <value>Models converted for radiance</value>
+  </data>
+  <data name="ConversionCacheDetails" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="ClearConversionCache" xml:space="preserve">
+    <value>Delete converted models</value>
+  </data>
+  <data name="RadianceHint" xml:space="preserve">
+    <value>Inference server for AMD GPUs (ROCm/HIP). It serves GGUF models as well; quantized ones are converted to .rad at the first start.</value>
+  </data>
+  <data name="LlamaCppOnly" xml:space="preserve">
+    <value>Only llama.cpp uses this setting.</value>
   </data>
 </root>

@@ -19,8 +19,16 @@ internal static class CompositionRoot
         services.AddSingleton<BuildGate>();
         services.AddSingleton<IToolRunner>(sp => new ToolRunner(sp.GetRequiredService<BuildGate>()));
         services.AddSingleton<ICommandRunner, CommandRunner>();
-        services.AddSingleton(sp => new LlamaSource(sp.GetRequiredService<IToolRunner>(),
-            sp.GetRequiredService<ICommandRunner>(), sp.GetRequiredService<BuildGate>()));
+        foreach (var engine in EngineDefinition.All)
+        {
+            services.AddKeyedSingleton(engine.Name, (sp, _) => new EngineSource(engine, sp.GetRequiredService<IToolRunner>(),
+                sp.GetRequiredService<ICommandRunner>(), sp.GetRequiredService<BuildGate>()));
+            var settings = engine == EngineDefinition.Radiance ? EngineSettings.Radiance : EngineSettings.LlamaCpp;
+            services.AddKeyedSingleton(engine.Name, (sp, key) => new EngineSourceViewModel(
+                sp.GetRequiredService<Workspace>(), sp.GetRequiredService<IDialogService>(),
+                sp.GetRequiredKeyedService<EngineSource>(key), settings));
+        }
+        services.AddSingleton(sp => new RadConversion(sp.GetRequiredService<ICommandRunner>()));
         services.AddSingleton(sp => new DeviceService(sp.GetRequiredService<IToolRunner>()));
         services.AddSingleton<Workspace>();
         services.AddSingleton<IFitMeasurer>(sp => new FitParamsRunner(sp.GetRequiredService<IToolRunner>(),
@@ -32,7 +40,6 @@ internal static class CompositionRoot
         services.AddSingleton<MainWindowViewModel>();
         services.AddSingleton<LaunchViewModel>();
         services.AddSingleton<InstancesViewModel>();
-        services.AddSingleton<LlamaSourceViewModel>();
         services.AddSingleton<SettingsViewModel>();
         return services.BuildServiceProvider();
     }

@@ -380,7 +380,7 @@
     <value>Draft fej (MTP), modell mellé</value>
   </data>
   <data name="ServerNotFound" xml:space="preserve">
-    <value>A llama-server nem található: {0}. A beállításokban letöltheted vagy kiválaszthatod a llama.cpp-t.</value>
+    <value>A szerver nem található: {0}. A beállításokban letöltheted vagy kiválaszthatod a motort.</value>
   </data>
   <data name="StartAnyway" xml:space="preserve">
     <value>Így is elindítod?</value>
@@ -445,14 +445,11 @@
   <data name="IncludeSubdirectories" xml:space="preserve">
     <value>Alkönyvtárak is</value>
   </data>
-  <data name="LlamaDirectory" xml:space="preserve">
-    <value>llama.cpp</value>
-  </data>
   <data name="LlamaMissing" xml:space="preserve">
-    <value>A llama.cpp nincs letöltve</value>
+    <value>A(z) {0} nincs letöltve</value>
   </data>
   <data name="LlamaMissingHint" xml:space="preserve">
-    <value>Letölthető ebbe a könyvtárba innen: {0}, majd lebuildelhető. Kb. 1 GB.</value>
+    <value>Letölthető ebbe a könyvtárba innen: {0}, majd lebuildelhető.</value>
   </data>
   <data name="LlamaBinaries" xml:space="preserve">
     <value>Kész build, forrás nélkül</value>
@@ -461,10 +458,10 @@
     <value>Frissítéshez válassz egy git-klónt, vagy egy üres könyvtárat a letöltéshez.</value>
   </data>
   <data name="LlamaOther" xml:space="preserve">
-    <value>Ebben a könyvtárban nincs llama.cpp</value>
+    <value>Ebben a könyvtárban nincs {0}</value>
   </data>
   <data name="LlamaOtherHint" xml:space="preserve">
-    <value>Válassz egy git-klónt, egy llama-servert tartalmazó könyvtárat, vagy egy üres könyvtárat a letöltéshez.</value>
+    <value>Válassz egy git-klónt, egy {0} programot tartalmazó könyvtárat, vagy egy üres könyvtárat a letöltéshez.</value>
   </data>
   <data name="LlamaBuildIncomplete" xml:space="preserve">
     <value>A legutóbbi build nem fejeződött be, buildelj újra</value>
@@ -482,7 +479,7 @@
     <value>Naprakész</value>
   </data>
   <data name="LlamaUpdateFound" xml:space="preserve">
-    <value>llama.cpp: {0} új commit</value>
+    <value>{0}: {1} új commit</value>
   </data>
   <data name="LlamaNoUpstream" xml:space="preserve">
     <value>Az ág ({0}) nem követ távoli ágat, ezért innen nem frissíthető.</value>
@@ -506,13 +503,13 @@
     <value>Binárisok: {0}, {1}</value>
   </data>
   <data name="LlamaNoServer" xml:space="preserve">
-    <value>nincs llama-server</value>
+    <value>nincs {0}</value>
   </data>
   <data name="LlamaCancelled" xml:space="preserve">
     <value>Megszakítva.</value>
   </data>
   <data name="LlamaBuildDone" xml:space="preserve">
-    <value>A llama.cpp elkészült.</value>
+    <value>A(z) {0} elkészült.</value>
   </data>
   <data name="DownloadAndBuild" xml:space="preserve">
     <value>Letöltés és build</value>
@@ -527,7 +524,7 @@
     <value>Build</value>
   </data>
   <data name="ConfirmDownload" xml:space="preserve">
-    <value>Letöltöd a llama.cpp-t innen: {0}, ide: {1}, és lebuildeled? A build a letöltött kódot futtatja, és több percig tart.</value>
+    <value>Letöltöd a(z) {2} forrását innen: {0}, ide: {1}, és lebuildeled? A build a letöltött kódot futtatja, és több percig tart.</value>
   </data>
   <data name="ConfirmUpdate" xml:space="preserve">
     <value>Alkalmazod a(z) {0} új commitot innen: {1}, és lebuildeled? A build a letöltött kódot futtatja, és több percig tart.</value>
@@ -545,10 +542,10 @@
     <value>Build…</value>
   </data>
   <data name="BuildInProgress" xml:space="preserve">
-    <value>A llama.cpp buildje folyamatban van, addig nem indítható semmi.</value>
+    <value>A motor buildje folyamatban van, amíg el nem készül, nem indítható.</value>
   </data>
   <data name="CloseWhileBuilding" xml:space="preserve">
-    <value>A llama.cpp letöltése vagy buildje még tart.</value>
+    <value>Egy motor letöltése vagy buildje még tart.</value>
   </data>
   <data name="CancelAndClose" xml:space="preserve">
     <value>Megszakítás és bezárás</value>
@@ -560,7 +557,7 @@
     <value>Legalább {0} GiB szabad lemezterület kell.</value>
   </data>
   <data name="ErrorMissingTools" xml:space="preserve">
-    <value>Nincs telepítve: {0}. Ubuntun: sudo apt install git build-essential cmake glslc libvulkan-dev spirv-headers</value>
+    <value>Nincs telepítve: {0}. {1}</value>
   </data>
   <data name="ErrorInUse" xml:space="preserve">
     <value>A build programjai futnak, előbb állítsd le őket: {0}</value>
@@ -572,7 +569,7 @@
     <value>A parancs hibára futott, lásd a naplót: {0}</value>
   </data>
   <data name="ErrorNoBinaries" xml:space="preserve">
-    <value>A build után nincs llama-server vagy llama-fit-params itt: {0}.</value>
+    <value>A build után nincs {2} itt: {0}.</value>
   </data>
   <data name="Choose" xml:space="preserve">
     <value>Tallózás…</value>
@@ -606,5 +603,56 @@
   </data>
   <data name="StopAndClose" xml:space="preserve">
     <value>Leállítás és bezárás</value>
+  </data>
+  <data name="LlamaToolsHint" xml:space="preserve">
+    <value>Ubuntun: sudo apt install git build-essential cmake glslc libvulkan-dev spirv-headers</value>
+  </data>
+  <data name="RadianceToolsHint" xml:space="preserve">
+    <value>A radiance-hez ROCm (hipcc), CMake 3.21+ és Ninja is kell; lásd a README-jét.</value>
+  </data>
+  <data name="Engine" xml:space="preserve">
+    <value>Motor</value>
+  </data>
+  <data name="RadianceYaml" xml:space="preserve">
+    <value>További modellkulcsok a radiance-nek (YAML)</value>
+  </data>
+  <data name="StatePreparing" xml:space="preserve">
+    <value>modell konvertálása</value>
+  </data>
+  <data name="RadianceNoEstimate" xml:space="preserve">
+    <value>A radiance maga tervezi meg a memóriáját, ezért nincs becslés. A beállításokban megadott tartalékokat hagyja szabadon.</value>
+  </data>
+  <data name="RadianceWillConvert" xml:space="preserve">
+    <value>A modell kvantált, ezért a radiance csak .rad-ra konvertálva tudja futtatni. Ez az első indításkor történik meg (kb. {0}), és percekig tarthat.</value>
+  </data>
+  <data name="RadianceConverted" xml:space="preserve">
+    <value>A modell már korábban .rad-ra lett konvertálva, a radiance azt a fájlt futtatja.</value>
+  </data>
+  <data name="RadianceNoCard" xml:space="preserve">
+    <value>Válassz ki legalább egy GPU-t a radiance-hez.</value>
+  </data>
+  <data name="RadianceCardCount" xml:space="preserve">
+    <value>A radiance nem tudja {0} kártyára elosztani a modellt, csak {1} kártyára.</value>
+  </data>
+  <data name="RadianceNoHipDevice" xml:space="preserve">
+    <value>Egy kiválasztott GPU nem látszik a ROCm (HIP) számára, ezért a radiance nem tudja használni.</value>
+  </data>
+  <data name="ConverterMissing" xml:space="preserve">
+    <value>a rad-convert hiányzik, ezért a kvantált modellek nem konvertálhatók</value>
+  </data>
+  <data name="ConversionCache" xml:space="preserve">
+    <value>A radiance-hez konvertált modellek</value>
+  </data>
+  <data name="ConversionCacheDetails" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="ClearConversionCache" xml:space="preserve">
+    <value>Konvertált modellek törlése</value>
+  </data>
+  <data name="RadianceHint" xml:space="preserve">
+    <value>Inferencia-szerver AMD GPU-khoz (ROCm/HIP). GGUF modelleket is futtat; a kvantáltakat az első indításkor .rad-ra konvertálja.</value>
+  </data>
+  <data name="LlamaCppOnly" xml:space="preserve">
+    <value>Ezt a beállítást csak a llama.cpp használja.</value>
   </data>
 </root>

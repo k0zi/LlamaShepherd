@@ -3,53 +3,48 @@ using LlamaShepherd.Core.Launch;
 namespace LlamaShepherd.Core.Source;
 
 /// <summary>
-/// Downloads, updates and builds the source of llama.cpp. An update only moves the checked out branch forward to its
+/// Downloads, updates and builds the source of an engine. An update only moves the checked out branch forward to its
 /// remote branch; nothing of the user is ever stashed, reset or overwritten.
 /// </summary>
-/// <param name="url">Repository to download from.</param>
-public sealed class LlamaSource(IToolRunner tools, ICommandRunner commands, BuildGate gate,
-    string url = LlamaSource.OfficialUrl)
+/// <param name="url">Repository to download from; by default that of the engine.</param>
+public sealed class EngineSource(EngineDefinition engine, IToolRunner tools, ICommandRunner commands, BuildGate gate,
+    string? url = null)
 {
-    public const string OfficialUrl = "https://github.com/ggml-org/llama.cpp.git";
-
-    public const string ScriptName = "build_vulkan.sh";
-
-    // llama.cpp does not contain the script, and ignores it (/build*).
-    internal const string DefaultScript =
-        "cmake -B build_vulkan -DGGML_VULKAN=ON\ncmake --build build_vulkan --config Release\n";
-
     private const string MarkerName = ".llamashepherd-building";
 
+    /// <summary>The commit of the last successful build, for engines that do not tell it themselves.</summary>
+    private const string CommitName = ".llamashepherd-commit";
+
     private const long GiB = 1L << 30;
-    private const int CloneGiB = 4;
-    private const int BuildGiB = 2;
 
     private static readonly IReadOnlyDictionary<string, string> GitEnvironment = new Dictionary<string, string>
     {
         ["GIT_TERMINAL_PROMPT"] = "0", // nobody could answer
     };
 
-    public string Url => url;
+    public EngineDefinition Engine => engine;
 
-    public async Task<LlamaSourceState> InspectAsync(string directory, CancellationToken cancellationToken)
+    public string Url => url ?? engine.Url;
+
+    public async Task<SourceState> InspectAsync(string directory, CancellationToken cancellationToken)
     {
         if (!Directory.Exists(directory) || !Directory.EnumerateFileSystemEntries(directory).Any())
-            return new LlamaSourceState(SourceKind.Missing);
-        var llama = LlamaInstallation.Locate(directory);
+            return new SourceState(SourceKind.Missing);
+        var installation = engine.Locate(directory);
         // Without its own .git the directory may belong to another repository.
-        if (!LlamaInstallation.IsSource(directory) || !Path.Exists(Path.Combine(directory, ".git")))
+        if (!engine.IsSource(directory) || !Path.Exists(Path.Combine(directory, ".git")))
         {
-            return new LlamaSourceState(llama.HasServer ? SourceKind.Binaries : SourceKind.Other)
+            return new SourceState(installation.HasServer ? SourceKind.Binaries : SourceKind.Other)
             {
-                HasBinaries = llama is { HasServer: true, HasFitParams: true },
-                Version = await VersionAsync(llama, cancellationToken).ConfigureAwait(false),
+                HasBinaries = installation.IsComplete,
+                Version = await VersionAsync(directory, installation, cancellationToken).ConfigureAwait(false),
             };
         }
 
         var status = await GitAsync(directory, cancellationToken, "status", "--porcelain=v2", "--branch",
             "--untracked-files=no").ConfigureAwait(false);
         if (status is null)
-            return new LlamaSourceState(SourceKind.Other) { HasBinaries = llama.HasServer };
+            return new SourceState(SourceKind.Other) { HasBinaries = installation.HasServer };
         var state = ParseStatus(status);
         if (state.Upstream is not null)
         {
@@ -62,9 +57,9 @@ public sealed class LlamaSource(IToolRunner tools, ICommandRunner commands, Buil
         }
         return state with
         {
-            HasBinaries = llama is { HasServer: true, HasFitParams: true },
+            HasBinaries = installation.IsComplete,
             IsBuildIncomplete = File.Exists(Marker(directory)),
-            Version = await VersionAsync(llama, cancellationToken).ConfigureAwait(false),
+            Version = await VersionAsync(directory, installation, cancellationToken).ConfigureAwait(false),
         };
     }
 
@@ -74,12 +69,12 @@ public sealed class LlamaSource(IToolRunner tools, ICommandRunner commands, Buil
         if (Directory.Exists(directory) && Directory.EnumerateFileSystemEntries(directory).Any())
             throw new SourceException(SourceError.NotEmpty, directory);
         RequireTools("git");
-        RequireSpace(directory, CloneGiB);
+        RequireSpace(directory, engine.CloneGiB);
         var parent = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory)))!;
         Directory.CreateDirectory(parent);
         // All commits are needed for the build number; the old file contents are not.
         await RunAsync(parent, output, cancellationToken, GitEnvironment, "git", "clone", "--filter=blob:none",
-            "--progress", url, directory).ConfigureAwait(false);
+            "--progress", Url, directory).ConfigureAwait(false);
         EnsureScript(directory);
     }
 
@@ -107,22 +102,24 @@ public sealed class LlamaSource(IToolRunner tools, ICommandRunner commands, Buil
     /// <summary>What a build needs, to be known before something is downloaded or updated for it.</summary>
     public void CheckPrerequisites(string directory)
     {
-        RequireTools("git", "bash", "nice", "cmake", "g++", "make", "glslc");
-        ThrowIfInUse(LlamaInstallation.Locate(directory).BinDirectory);
+        RequireTools(engine.BuildTools);
+        ThrowIfInUse(engine.Locate(directory).BinDirectory);
     }
 
-    /// <summary>Builds with <c>build_vulkan.sh</c>, which is written when it does not exist.</summary>
+    /// <summary>Builds with the script of the engine, which is written when it does not exist.</summary>
     public async Task BuildAsync(string directory, Action<string> output, CancellationToken cancellationToken)
     {
         CheckPrerequisites(directory);
-        var llama = LlamaInstallation.Locate(directory);
-        if (!llama.HasServer)
-            RequireSpace(directory, BuildGiB);
+        var installation = engine.Locate(directory);
+        if (!installation.HasServer)
+            RequireSpace(directory, engine.BuildGiB);
 
-        using var building = await gate.BeginBuildAsync(llama.BinDirectory, cancellationToken).ConfigureAwait(false);
-        ThrowIfInUse(llama.BinDirectory); // again, as nothing new can start now
+        using var building = await gate.BeginBuildAsync(installation.BinDirectory, cancellationToken).ConfigureAwait(false);
+        ThrowIfInUse(installation.BinDirectory); // again, as nothing new can start now
 
         EnsureScript(directory);
+        // Read before the build, which may take long: the commit that is built.
+        var head = (await GitAsync(directory, cancellationToken, "rev-parse", "HEAD").ConfigureAwait(false))?.Trim();
         var marker = Marker(directory);
         Directory.CreateDirectory(Path.GetDirectoryName(marker)!);
         await File.WriteAllTextAsync(marker, "", cancellationToken).ConfigureAwait(false);
@@ -133,16 +130,18 @@ public sealed class LlamaSource(IToolRunner tools, ICommandRunner commands, Buil
             ["GIT_TERMINAL_PROMPT"] = "0",
         };
         // -e: without it the old configuration would be built after a failed one.
-        await RunAsync(directory, output, cancellationToken, environment, "nice", "bash", "-e", ScriptName)
+        await RunAsync(directory, output, cancellationToken, environment, "nice", "bash", "-e", engine.ScriptName)
             .ConfigureAwait(false);
-        if (llama is not { HasServer: true, HasFitParams: true })
-            throw new SourceException(SourceError.NoBinaries, llama.BinDirectory);
+        if (!installation.IsComplete)
+            throw new SourceException(SourceError.NoBinaries, installation.BinDirectory);
+        if (!engine.HasVersionOption && !string.IsNullOrEmpty(head))
+            await File.WriteAllTextAsync(CommitFile(directory), head + "\n", CancellationToken.None).ConfigureAwait(false);
         File.Delete(marker);
     }
 
-    internal static LlamaSourceState ParseStatus(string status)
+    internal static SourceState ParseStatus(string status)
     {
-        var state = new LlamaSourceState(SourceKind.Repository);
+        var state = new SourceState(SourceKind.Repository);
         foreach (var line in status.Split('\n', StringSplitOptions.RemoveEmptyEntries))
         {
             var parts = line.Split(' ');
@@ -204,15 +203,16 @@ public sealed class LlamaSource(IToolRunner tools, ICommandRunner commands, Buil
         return resolved;
     }
 
-    private static string Marker(string directory) =>
-        Path.Combine(directory, LlamaInstallation.BuildDirectory, MarkerName);
+    private string Marker(string directory) => Path.Combine(directory, engine.BuildDirectory, MarkerName);
 
-    private static void EnsureScript(string directory)
+    private string CommitFile(string directory) => Path.Combine(directory, engine.BuildDirectory, CommitName);
+
+    private void EnsureScript(string directory)
     {
-        var script = Path.Combine(directory, ScriptName);
+        var script = Path.Combine(directory, engine.ScriptName);
         if (Path.Exists(script))
             return;
-        File.WriteAllText(script, DefaultScript);
+        File.WriteAllText(script, engine.DefaultScript);
         File.SetUnixFileMode(script, File.GetUnixFileMode(script) | UnixFileMode.UserExecute);
     }
 
@@ -222,7 +222,7 @@ public sealed class LlamaSource(IToolRunner tools, ICommandRunner commands, Buil
             throw new SourceException(SourceError.InUse, string.Join(", ", running));
     }
 
-    private static void RequireTools(params string[] names)
+    private static void RequireTools(params IReadOnlyList<string> names)
     {
         var path = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(':', StringSplitOptions.RemoveEmptyEntries);
         var missing = names.Where(n => !path.Any(p => File.Exists(Path.Combine(p, n)))).ToList();
@@ -239,16 +239,33 @@ public sealed class LlamaSource(IToolRunner tools, ICommandRunner commands, Buil
             throw new SourceException(SourceError.DiskSpace, gib.ToString());
     }
 
-    private async Task<LlamaVersion?> VersionAsync(LlamaInstallation llama, CancellationToken cancellationToken)
+    private async Task<LlamaVersion?> VersionAsync(string directory, IEngineInstallation installation,
+        CancellationToken cancellationToken)
     {
-        if (!llama.HasServer)
+        if (!installation.HasServer)
             return null;
+        if (!engine.HasVersionOption)
+            return ReadCommit(directory);
         try
         {
-            var result = await tools.RunAsync(llama.Server, ["--version"], cancellationToken).ConfigureAwait(false);
+            var result = await tools.RunAsync(installation.Server, ["--version"], cancellationToken).ConfigureAwait(false);
             return LlamaVersion.Parse(result.StandardOutput + "\n" + result.StandardError);
         }
         catch (Exception ex) when (ex is IOException or TimeoutException or System.ComponentModel.Win32Exception)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The commit that a build of an engine without <c>--version</c> was made from.</summary>
+    private LlamaVersion? ReadCommit(string directory)
+    {
+        try
+        {
+            var commit = File.Exists(CommitFile(directory)) ? File.ReadAllText(CommitFile(directory)).Trim() : "";
+            return commit.Length > 0 ? new LlamaVersion(commit[..Math.Min(9, commit.Length)], commit) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return null;
         }

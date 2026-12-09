@@ -4,8 +4,11 @@ using CommunityToolkit.Mvvm.Input;
 using LlamaShepherd.App.Localization;
 using LlamaShepherd.App.Resources;
 using LlamaShepherd.App.Services;
+using LlamaShepherd.Core.Runtime;
 using LlamaShepherd.Core.Settings;
+using LlamaShepherd.Core.Launch;
 using Material.Icons;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LlamaShepherd.App.ViewModels;
 
@@ -13,28 +16,60 @@ public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly Workspace _workspace;
     private readonly IDialogService _dialogs;
+    private readonly InstanceManager _instances;
 
-    public SettingsViewModel(Workspace workspace, IDialogService dialogs, LlamaSourceViewModel llama)
+    public SettingsViewModel(Workspace workspace, IDialogService dialogs, InstanceManager instances,
+        [FromKeyedServices(Engine.LlamaCpp)] EngineSourceViewModel llama,
+        [FromKeyedServices(Engine.Radiance)] EngineSourceViewModel radiance)
     {
         _workspace = workspace;
         _dialogs = dialogs;
+        _instances = instances;
         Llama = llama;
-        llama.PropertyChanged += (_, e) =>
+        Radiance = radiance;
+        foreach (var engine in (EngineSourceViewModel[])[llama, radiance])
         {
-            if (e.PropertyName == nameof(LlamaSourceViewModel.HasUpdate))
-                OnPropertyChanged(nameof(SettingsIcon));
-        };
+            engine.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(EngineSourceViewModel.HasUpdate))
+                    OnPropertyChanged(nameof(SettingsIcon));
+            };
+        }
         ModelDirectories = new ObservableCollection<string>(Current.ModelDirectories);
+        RefreshConversionCache();
     }
 
     private AppSettings Current => _workspace.Settings.Current;
 
     public ObservableCollection<string> ModelDirectories { get; }
 
-    public LlamaSourceViewModel Llama { get; }
+    public EngineSourceViewModel Llama { get; }
 
-    /// <summary>In the menu; tells that there is an update of llama.cpp.</summary>
-    public MaterialIconKind SettingsIcon => Llama.HasUpdate ? MaterialIconKind.CogRefresh : MaterialIconKind.CogOutline;
+    public EngineSourceViewModel Radiance { get; }
+
+    public IReadOnlyList<EngineSourceViewModel> Engines => [Llama, Radiance];
+
+    /// <summary>In the menu; tells that there is an update of an engine.</summary>
+    public MaterialIconKind SettingsIcon =>
+        Llama.HasUpdate || Radiance.HasUpdate ? MaterialIconKind.CogRefresh : MaterialIconKind.CogOutline;
+
+    /// <summary>Where the models converted for radiance are, and their size.</summary>
+    [ObservableProperty] private string _conversionCacheText = "";
+
+    [RelayCommand]
+    private void ClearConversionCache()
+    {
+        // The containers of servers that run (or convert) now stay.
+        var inUse = _instances.Instances.Where(i => i.IsRunning && i.Profile.IsRadiance)
+            .Select(i => _workspace.Conversion.CachePath(i.Profile.ModelPath))
+            .ToList();
+        _workspace.Conversion.Clear(inUse);
+        RefreshConversionCache();
+    }
+
+    public void RefreshConversionCache() =>
+        ConversionCacheText = string.Format(Strings.ConversionCacheDetails, _workspace.Conversion.Directory,
+            Format.GiB(_workspace.Conversion.Size() / (1024.0 * 1024)));
 
     public bool IncludeSubdirectories
     {
@@ -110,5 +145,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     /// <summary>Rebuilds the texts made in code after the UI language changed.</summary>
-    public void RefreshTexts() => Llama.RefreshTexts();
+    public void RefreshTexts()
+    {
+        Llama.RefreshTexts();
+        Radiance.RefreshTexts();
+        RefreshConversionCache();
+    }
 }

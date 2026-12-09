@@ -6,6 +6,7 @@ using KD.Avalonia.Rice.Notifications;
 using LlamaShepherd.App.Resources;
 using LlamaShepherd.App.Services;
 using LlamaShepherd.Core.Devices;
+using LlamaShepherd.Core.Launch;
 using LlamaShepherd.Core.Runtime;
 
 namespace LlamaShepherd.App.ViewModels;
@@ -16,13 +17,14 @@ public sealed partial class InstanceItemViewModel(ServerInstance instance) : Obs
 
     public string Name => instance.ModelName;
 
-    public string Details => string.Join(" · ",
+    public string Details => string.Join(" · ", instance.Profile.Engine,
         instance.Profile.Devices.Count == 0 ? "CPU" : string.Join(", ", instance.Profile.Devices),
         string.Format(Strings.ContextTokens, Format.Tokens(instance.Profile.ContextSize)),
         $"{instance.Profile.Host}:{instance.Profile.Port}");
 
     public string StateText => instance.State switch
     {
+        InstanceState.Preparing => Strings.StatePreparing,
         InstanceState.Starting => Strings.StateStarting,
         InstanceState.Loading => Strings.StateLoading,
         InstanceState.Ready => Strings.StateReady,
@@ -31,7 +33,8 @@ public sealed partial class InstanceItemViewModel(ServerInstance instance) : Obs
         _ => instance.ExitCode is { } code ? string.Format(Strings.StateFailedCode, code) : Strings.StateFailed,
     };
 
-    public bool IsBusy => instance.State is InstanceState.Starting or InstanceState.Loading or InstanceState.Stopping;
+    public bool IsBusy => instance.State is InstanceState.Preparing or InstanceState.Starting or InstanceState.Loading
+        or InstanceState.Stopping;
 
     public bool IsReady => instance.State == InstanceState.Ready;
 
@@ -65,8 +68,10 @@ public sealed partial class InstanceItemViewModel(ServerInstance instance) : Obs
         MemoryText = string.Join("   ", instance.Profile.Devices
             .Select(id => devices.FirstOrDefault(d => d.Id == id))
             .Where(d => d?.PciAddress is not null)
-            .Select(d => string.Format(Strings.RealAndEstimated, d!.Id, Format.GiB(usage.GetValueOrDefault(d.PciAddress!).On(d)),
-                Format.GiB(instance.Predicted.GetValueOrDefault(d.Id)))));
+            .Select(d => instance.Predicted.Count == 0
+                ? $"{d!.Id}: {Format.GiB(usage.GetValueOrDefault(d.PciAddress!).On(d))}" // radiance: nothing was estimated
+                : string.Format(Strings.RealAndEstimated, d!.Id, Format.GiB(usage.GetValueOrDefault(d.PciAddress!).On(d)),
+                    Format.GiB(instance.Predicted.GetValueOrDefault(d.Id)))));
     }
 }
 
@@ -152,16 +157,27 @@ public sealed partial class InstancesViewModel : ObservableObject
     [RelayCommand]
     private async Task RestartAsync(InstanceItemViewModel item)
     {
-        if (_workspace.IsBuilding)
+        var old = item.Instance;
+        if (_workspace.IsBuildingEngine(old.Profile.Engine))
         {
             RiceToast.ShowError(Strings.BuildInProgress);
             return;
         }
-        await item.Instance.StopAsync();
-        _manager.Remove(item.Instance);
-        var old = item.Instance;
-        await _manager.StartAsync(old.Profile with { Port = _manager.FindFreePort(old.Profile.Port) }, old.ModelName,
-            _workspace.Llama, old.Predicted);
+        await old.StopAsync();
+        _manager.Remove(old);
+        try
+        {
+            var profile = old.Profile with { Port = _manager.FindFreePort(old.Profile.Port) };
+            await _manager.StartAsync(profile, old.ModelName, _workspace.CreateLaunch(profile), old.Predicted);
+        }
+        catch (LaunchException ex)
+        {
+            RiceToast.ShowError(ex.Message);
+        }
+        catch (BuildInProgressException)
+        {
+            RiceToast.ShowError(Strings.BuildInProgress);
+        }
         SelectNewest();
     }
 

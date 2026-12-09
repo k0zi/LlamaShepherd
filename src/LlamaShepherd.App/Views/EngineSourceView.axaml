@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:rice="clr-namespace:KD.Avalonia.Rice.Controls;assembly=KD.Avalonia.Rice"
+             xmlns:l="using:LlamaShepherd.App.Localization"
+             xmlns:vm="using:LlamaShepherd.App.ViewModels"
+             x:Class="LlamaShepherd.App.Views.EngineSourceView"
+             x:DataType="vm:EngineSourceViewModel">
+  <StackPanel Spacing="10">
+    <DockPanel>
+      <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{l:Tr Choose}" Command="{Binding ChooseCommand}" />
+      <TextBox IsReadOnly="True" Text="{Binding Directory, Mode=OneWay}" />
+    </DockPanel>
+    <rice:RiceInfoBar Kind="{Binding StatusKind}" Title="{Binding StatusTitle}" Message="{Binding StatusMessage}" IsClosable="False"
+                      IsVisible="{Binding !IsChanging}" />
+    <rice:RiceInfoBar Kind="Error" Title="{Binding ErrorText}" IsClosable="False" IsVisible="{Binding HasError}" />
+    <SelectableTextBlock Classes="muted" FontSize="12" Text="{Binding Details}" TextWrapping="Wrap"
+                         IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    <WrapPanel ItemSpacing="8" LineSpacing="8">
+      <Button Classes="accent" Content="{l:Tr DownloadAndBuild}" Command="{Binding DownloadCommand}" IsVisible="{Binding CanDownload}" />
+      <Button Classes="accent" Content="{l:Tr UpdateAndBuild}" Command="{Binding UpdateCommand}" IsVisible="{Binding CanUpdate}" />
+      <Button Content="{l:Tr CheckForUpdate}" Command="{Binding CheckCommand}" IsVisible="{Binding CanCheck}" />
+      <Button Classes.accent="{Binding NeedsBuild}" Content="{l:Tr Build}" Command="{Binding BuildCommand}" IsVisible="{Binding CanBuild}" />
+    </WrapPanel>
+    <StackPanel Spacing="6" IsVisible="{Binding IsBusy}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="{l:Tr Cancel}" Command="{Binding StopCommand}" />
+        <TextBlock VerticalAlignment="Center" Text="{Binding StepText}" />
+      </DockPanel>
+      <rice:RiceProgressBar Maximum="1" Value="{Binding Fraction}" IsIndeterminate="{Binding IsIndeterminate}" Thickness="6" />
+    </StackPanel>
+    <Expander Header="{l:Tr Log}" HorizontalAlignment="Stretch" IsVisible="{Binding HasLog}">
+      <StackPanel Spacing="8">
+        <ScrollViewer Name="BuildLogScroll" MaxHeight="260" HorizontalScrollBarVisibility="Auto">
+          <SelectableTextBlock FontFamily="monospace" FontSize="11" Text="{Binding LogText}" />
+        </ScrollViewer>
+        <Button Content="{l:Tr Copy}" Command="{Binding CopyLogCommand}" />
+      </StackPanel>
+    </Expander>
+  </StackPanel>
+</UserControl>

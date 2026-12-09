@@ -22,6 +22,12 @@ public sealed record AppSettings
     /// <summary>When the last search for an update of llama.cpp was made.</summary>
     public DateTimeOffset? LastUpdateCheck { get; init; }
 
+    /// <summary>Source tree of radiance (or where it will be downloaded to), or a directory with a finished build.</summary>
+    public string RadianceDirectory { get; init; } = "";
+
+    /// <summary>When the last search for an update of radiance was made.</summary>
+    public DateTimeOffset? RadianceLastUpdateCheck { get; init; }
+
     /// <summary>Memory left free on a graphics card.</summary>
     public int GpuReserveMiB { get; init; } = 512;
 

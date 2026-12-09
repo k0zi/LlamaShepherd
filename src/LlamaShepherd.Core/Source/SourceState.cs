@@ -4,10 +4,10 @@ namespace LlamaShepherd.Core.Source;
 
 public enum SourceKind
 {
-    /// <summary>The directory does not exist or is empty: llama.cpp can be downloaded into it.</summary>
+    /// <summary>The directory does not exist or is empty: the engine can be downloaded into it.</summary>
     Missing,
 
-    /// <summary>A git clone of llama.cpp.</summary>
+    /// <summary>A git clone of the engine.</summary>
     Repository,
 
     /// <summary>A finished build, without the source.</summary>
@@ -32,7 +32,7 @@ public enum UpdateBlocker
     Modified,
 }
 
-public sealed record LlamaSourceState(SourceKind Kind)
+public sealed record SourceState(SourceKind Kind)
 {
     public string Branch { get; init; } = "";
 

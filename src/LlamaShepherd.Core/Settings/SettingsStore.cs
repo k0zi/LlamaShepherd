@@ -61,9 +61,14 @@ public sealed class SettingsStore
         });
     }
 
-    /// <summary>Uses the source tree when there is one, else the binaries that were set until now.</summary>
+    /// <summary>
+    /// Uses the source tree of llama.cpp when there is one, else the binaries that were set until now; radiance is
+    /// looked for (or downloaded to) beside the source of llama.cpp.
+    /// </summary>
     private AppSettings Migrate(AppSettings settings)
     {
+        if (string.IsNullOrEmpty(settings.RadianceDirectory))
+            settings = settings with { RadianceDirectory = Path.Combine(_home, "Develop", "GitHub", "radiance") };
         if (string.IsNullOrEmpty(settings.LlamaDirectory))
         {
             var source = Path.Combine(_home, "Develop", "GitHub", "llama.cpp");

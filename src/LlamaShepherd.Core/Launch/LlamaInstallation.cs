@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace LlamaShepherd.Core.Launch;
 
 /// <summary>The llama.cpp binaries of one directory.</summary>
-public sealed record LlamaInstallation(string BinDirectory)
+public sealed record LlamaInstallation(string BinDirectory) : IEngineInstallation
 {
     /// <summary>Directory below the source that <c>build_vulkan.sh</c> builds into.</summary>
     public const string BuildDirectory = "build_vulkan";
@@ -16,6 +16,8 @@ public sealed record LlamaInstallation(string BinDirectory)
     public bool HasServer => File.Exists(Server);
 
     public bool HasFitParams => File.Exists(FitParams);
+
+    public bool IsComplete => HasServer && HasFitParams;
 
     /// <summary>
     /// Changes with every build. The executables are small wrappers that are often not linked again, so the libraries
@@ -77,15 +79,15 @@ public sealed record LlamaInstallation(string BinDirectory)
 
     /// <summary>
     /// Removes everything from the environment that would silently change the command line: <c>LLAMA_ARG_*</c> are
-    /// options of their own, and <c>GGML_VK_VISIBLE_DEVICES</c> hides and renumbers the devices named by
-    /// <c>--device</c>.
+    /// options of their own, and <c>GGML_VK_VISIBLE_DEVICES</c> (or <c>HIP_VISIBLE_DEVICES</c> for radiance) hides and
+    /// renumbers the devices named by <c>--device</c> (or <c>cards</c>).
     /// </summary>
     public static void CleanEnvironment(ProcessStartInfo info)
     {
         var remove = info.Environment.Keys
             .Where(k => k.StartsWith("LLAMA_ARG_", StringComparison.Ordinal)
                 || k is "GGML_VK_VISIBLE_DEVICES" or "CUDA_VISIBLE_DEVICES" or "HIP_VISIBLE_DEVICES"
-                    or "ROCR_VISIBLE_DEVICES" or "LLAMA_API_KEY" or "MTMD_BACKEND_DEVICE")
+                    or "ROCR_VISIBLE_DEVICES" or "LLAMA_API_KEY" or "MTMD_BACKEND_DEVICE" or "RADIANCE_API_KEY")
             .ToList();
         foreach (var key in remove)
             info.Environment.Remove(key);

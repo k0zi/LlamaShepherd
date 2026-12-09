@@ -12,6 +12,8 @@ beforehand whether a model fits into the memory of the selected graphics cards, 
   not fit entirely.
 - Several servers at the same time, with log, real memory use and a free port for each.
 - Downloads llama.cpp from git, finds updates (at most once a day at the start, or with a button) and builds it.
+- Can serve a model with [radiance](https://codeberg.org/StillDeadcode/radiance) (AMD GPUs, ROCm/HIP) instead, chosen
+  per model; radiance is downloaded, updated and built the same way.
 - English and Hungarian user interface; light and dark themes.
 
 ## Build and run
@@ -24,8 +26,8 @@ dotnet run --project src/LlamaShepherd.App
 dotnet test
 ```
 
-The default model directory is `~/Develop/ai-models/coders`, the default llama.cpp directory `~/Develop/GitHub/llama.cpp`;
-both can be changed in the settings. Settings are stored in `~/.config/llamashepherd/settings.json` (with the API keys,
+The default model directory is `~/Develop/ai-models/coders`, the default llama.cpp directory `~/Develop/GitHub/llama.cpp`,
+the default radiance directory `~/Develop/GitHub/radiance`; all can be changed in the settings. Settings are stored in `~/.config/llamashepherd/settings.json` (with the API keys,
 therefore readable by the owner only).
 
 ## llama.cpp
@@ -39,6 +41,30 @@ binaries of a clone are those in `build_vulkan/bin`.
   without a remote one, nothing is touched, and the reason is shown.
 - While a build runs, its binaries are not used for servers or estimates; a build does not start while they run.
 - The build is made in place. When it fails or is cancelled, the binaries may be incomplete; the settings tell so.
+
+## radiance
+
+[radiance](https://codeberg.org/StillDeadcode/radiance) is a separate inference server for AMD GPUs, not a llama.cpp
+fork. The engine is chosen per model on the launch page; the settings of radiance have a directory of their own, which
+is handled like that of llama.cpp (download, daily search for updates, fast-forward update, build).
+
+- The build runs `build_radiance.sh` of the clone (written when there is none):
+  `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release` and `cmake --build build`. It needs `cmake`, `ninja` and
+  ROCm (`hipcc`). The binaries are those in `build/bin`, the plugins in `build/radiance_home` (`RADIANCE_HOME`).
+- radiance has no `--version`; the commit of the last successful build is kept in `build/.llamashepherd-commit`, so an
+  outdated build is recognized as with llama.cpp.
+- radiance takes its settings from a YAML file only. It is written for each start to
+  `$XDG_RUNTIME_DIR/llamashepherd/radiance-<port>.yaml` (readable by the owner only; the API key is passed in
+  `RADIANCE_API_KEY`). Context, parallel sequences, batch size, KV cache type (`q8_0` → `i8`, `q5_*` → `i6r`,
+  `q4_*` → `i4r`, else `bf16`), sampling, host and port are taken over; the options that only llama.cpp knows are
+  disabled. More keys of the model can be given as YAML.
+- The selected GPUs become `cards` (HIP order, read from the KFD topology by PCI address) and `tp`, which radiance
+  allows for 1, 2, 3, 4 or 8 cards. The reserves of the settings become `gpu-headroom-mib` and `host-headroom-mib`.
+- radiance serves a GGUF directly only with F32/F16/BF16 tensors. A quantized GGUF is converted with `rad-convert` into
+  a `.rad` container at its first start (the instance shows "converting the model" and the log); the result is kept in
+  `~/.cache/llamashepherd/radiance` and used again until the GGUF changes. The settings show the size of this cache
+  and can delete it.
+- There is no memory estimate for radiance: it plans its memory itself.
 
 ## How the estimate works
 

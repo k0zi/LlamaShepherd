@@ -28,24 +28,42 @@ public sealed class InstanceManager(BuildGate? gate = null) : IAsyncDisposable
     /// <summary>Raised on any thread, when an instance is added, removed or changes its state.</summary>
     public event EventHandler? Changed;
 
-    public Task<ServerInstance> StartAsync(LaunchProfile profile, string modelName, LlamaInstallation llama,
+    public Task<ServerInstance> StartAsync(LaunchProfile profile, string modelName, ServerLaunch launch,
         MemoryEstimate estimate) =>
-        StartAsync(profile, modelName, llama,
+        StartAsync(profile, modelName, launch,
             estimate.Devices.Append(estimate.Host).OfType<DeviceNeed>().ToDictionary(d => d.Device, d => d.Needed));
 
-    /// <param name="predicted">Estimated MiB per device.</param>
+    /// <summary>
+    /// Starts a server. A preparation that takes long (a conversion) is not waited for: the instance shows it.
+    /// </summary>
+    /// <param name="predicted">Estimated MiB per device; empty when nothing was estimated.</param>
     /// <exception cref="BuildInProgressException" />
-    public async Task<ServerInstance> StartAsync(LaunchProfile profile, string modelName, LlamaInstallation llama,
+    public async Task<ServerInstance> StartAsync(LaunchProfile profile, string modelName, ServerLaunch launch,
         IReadOnlyDictionary<string, double> predicted)
     {
-        using var use = gate?.Use(llama.Server);
-        var instance = new ServerInstance(profile, modelName, llama, predicted);
+        var use = gate?.Use(launch.Server);
+        var instance = new ServerInstance(profile, modelName, launch, predicted);
         instance.StateChanged += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
         lock (_lock)
             _instances.Add(instance);
         Changed?.Invoke(this, EventArgs.Empty);
-        await instance.StartAsync(_spawner).ConfigureAwait(false);
+        var start = StartAsync(instance, use);
+        if (!launch.Prepares)
+            await start.ConfigureAwait(false);
         return instance;
+    }
+
+    /// <summary>The binaries stay in use (not rebuilt) until the server was started.</summary>
+    private async Task StartAsync(ServerInstance instance, IDisposable? use)
+    {
+        try
+        {
+            await instance.StartAsync(_spawner).ConfigureAwait(false);
+        }
+        finally
+        {
+            use?.Dispose();
+        }
     }
 
     public void Remove(ServerInstance instance)

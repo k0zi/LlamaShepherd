@@ -9,10 +9,16 @@ public static class SpeculativeType
     public static IReadOnlyList<string> All { get; } = [None, DraftMtp, DraftSimple];
 }
 
-/// <summary>Everything that is needed to start one llama-server. The defaults are those of the run_*.sh scripts.</summary>
+/// <summary>Everything that is needed to start one server. The defaults are those of the run_*.sh scripts.</summary>
 public sealed record LaunchProfile
 {
     public string ModelPath { get; init; } = "";
+
+    /// <summary>One of <see cref="Launch.Engine"/>.</summary>
+    public string Engine { get; init; } = Launch.Engine.LlamaCpp;
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsRadiance => Engine == Launch.Engine.Radiance;
 
     // Context and KV cache
     public int ContextSize { get; init; } = 32768;
@@ -74,8 +80,11 @@ public sealed record LaunchProfile
     public int CacheRamMiB { get; init; } = 8192;
     public int CheckpointMinStep { get; init; } = 1024;
 
-    /// <summary>More options, as on a command line.</summary>
+    /// <summary>More options of llama-server, as on a command line.</summary>
     public string ExtraArguments { get; init; } = "";
+
+    /// <summary>More keys of the model for radiance, as YAML lines.</summary>
+    public string RadianceYaml { get; init; } = "";
 
     public bool UsesDraftModel => SpecType != SpeculativeType.None && !string.IsNullOrEmpty(DraftModelPath);
 }

@@ -96,6 +96,10 @@
             <TextBlock Classes="muted" Text="{Binding ModelDetails}" />
           </StackPanel>
         </DockPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasModel}">
+          <TextBlock Text="{l:Tr Engine}" VerticalAlignment="Center" />
+          <ComboBox ItemsSource="{Binding Editor.Engines}" SelectedItem="{Binding Editor.Engine}" MinWidth="140" />
+        </StackPanel>
 
         <rice:RiceGroupBox Header="{l:Tr Devices}" Icon="{x:Static icons:MaterialIconKind.ExpansionCardVariant}">
           <StackPanel Spacing="6">
@@ -120,7 +124,7 @@
             </ItemsControl>
             <TextBlock IsVisible="{Binding !HasGpus}" Classes="muted" Text="{l:Tr NoDevices}" TextWrapping="Wrap" />
             <TextBlock FontWeight="SemiBold" Text="{Binding AvailableMemoryText}" TextWrapping="Wrap" />
-            <StackPanel Orientation="Horizontal" Spacing="16" IsVisible="{Binding CanSplit}">
+            <StackPanel Orientation="Horizontal" Spacing="16" IsVisible="{Binding CanSplit}" IsEnabled="{Binding Editor.IsLlamaCpp}" ToolTip.Tip="{l:Tr LlamaCppOnly}" ToolTip.ShowOnDisabled="True">
               <CheckBox Content="{l:Tr AutomaticSplit}" IsChecked="{Binding Editor.AutomaticSplit}" />
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Text="{l:Tr SplitMode}" VerticalAlignment="Center" />
@@ -143,20 +147,20 @@
             </Grid>
             <UniformGrid Columns="3" ColumnSpacing="12" RowSpacing="10">
               <StackPanel><TextBlock Classes="label" Text="{l:Tr CacheTypeK}" /><ComboBox ItemsSource="{Binding Editor.CacheTypes}" SelectedItem="{Binding Editor.CacheTypeK}" /></StackPanel>
-              <StackPanel><TextBlock Classes="label" Text="{l:Tr CacheTypeV}" /><ComboBox ItemsSource="{Binding Editor.CacheTypes}" SelectedItem="{Binding Editor.CacheTypeV}" /></StackPanel>
-              <StackPanel><TextBlock Classes="label" Text="{l:Tr FlashAttention}" /><ComboBox ItemsSource="{Binding Editor.FlashAttentionModes}" SelectedItem="{Binding Editor.FlashAttention}" /></StackPanel>
+              <StackPanel IsEnabled="{Binding Editor.IsLlamaCpp}" ToolTip.Tip="{l:Tr LlamaCppOnly}" ToolTip.ShowOnDisabled="True"><TextBlock Classes="label" Text="{l:Tr CacheTypeV}" /><ComboBox ItemsSource="{Binding Editor.CacheTypes}" SelectedItem="{Binding Editor.CacheTypeV}" /></StackPanel>
+              <StackPanel IsEnabled="{Binding Editor.IsLlamaCpp}" ToolTip.Tip="{l:Tr LlamaCppOnly}" ToolTip.ShowOnDisabled="True"><TextBlock Classes="label" Text="{l:Tr FlashAttention}" /><ComboBox ItemsSource="{Binding Editor.FlashAttentionModes}" SelectedItem="{Binding Editor.FlashAttention}" /></StackPanel>
               <StackPanel><TextBlock Classes="label" Text="{l:Tr BatchSize}" /><NumericUpDown Minimum="32" Maximum="16384" Increment="256" FormatString="0" Value="{Binding Editor.BatchSize}" /></StackPanel>
-              <StackPanel><TextBlock Classes="label" Text="{l:Tr UBatchSize}" /><NumericUpDown Minimum="32" Maximum="16384" Increment="128" FormatString="0" Value="{Binding Editor.UBatchSize}" /></StackPanel>
+              <StackPanel IsEnabled="{Binding Editor.IsLlamaCpp}" ToolTip.Tip="{l:Tr LlamaCppOnly}" ToolTip.ShowOnDisabled="True"><TextBlock Classes="label" Text="{l:Tr UBatchSize}" /><NumericUpDown Minimum="32" Maximum="16384" Increment="128" FormatString="0" Value="{Binding Editor.UBatchSize}" /></StackPanel>
               <StackPanel><TextBlock Classes="label" Text="{l:Tr Parallel}" /><NumericUpDown Minimum="1" Maximum="64" FormatString="0" Value="{Binding Editor.Parallel}" /></StackPanel>
             </UniformGrid>
-            <StackPanel Orientation="Horizontal" Spacing="16">
+            <StackPanel Orientation="Horizontal" Spacing="16" IsEnabled="{Binding Editor.IsLlamaCpp}" ToolTip.Tip="{l:Tr LlamaCppOnly}" ToolTip.ShowOnDisabled="True">
               <CheckBox Content="{l:Tr KvOffload}" IsChecked="{Binding Editor.KvOffload}" />
               <CheckBox Content="{l:Tr KvUnified}" IsChecked="{Binding Editor.KvUnified}" />
             </StackPanel>
           </StackPanel>
         </rice:RiceGroupBox>
 
-        <rice:RiceGroupBox Header="{l:Tr Offload}" Icon="{x:Static icons:MaterialIconKind.Layers}">
+        <rice:RiceGroupBox Header="{l:Tr Offload}" Icon="{x:Static icons:MaterialIconKind.Layers}" IsEnabled="{Binding Editor.IsLlamaCpp}" ToolTip.Tip="{l:Tr LlamaCppOnly}" ToolTip.ShowOnDisabled="True">
           <StackPanel Spacing="10">
             <CheckBox Content="{l:Tr AllGpuLayers}" IsChecked="{Binding Editor.AllGpuLayers}" />
             <UniformGrid Columns="3" ColumnSpacing="12" RowSpacing="10">
@@ -168,7 +172,7 @@
           </StackPanel>
         </rice:RiceGroupBox>
 
-        <rice:RiceGroupBox Header="{l:Tr Companions}" Icon="{x:Static icons:MaterialIconKind.PuzzleOutline}">
+        <rice:RiceGroupBox Header="{l:Tr Companions}" Icon="{x:Static icons:MaterialIconKind.PuzzleOutline}" IsEnabled="{Binding Editor.IsLlamaCpp}" ToolTip.Tip="{l:Tr LlamaCppOnly}" ToolTip.ShowOnDisabled="True">
           <StackPanel Spacing="10">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
               <StackPanel>
@@ -205,12 +209,12 @@
               <StackPanel><TextBlock Classes="label" Text="{l:Tr Temperature}" /><NumericUpDown Minimum="0" Maximum="5" Increment="0.05" FormatString="0.##" Value="{Binding Editor.Temperature}" /></StackPanel>
               <StackPanel><TextBlock Classes="label" Text="Top-K" /><NumericUpDown Minimum="0" Maximum="1000" FormatString="0" Value="{Binding Editor.TopK}" /></StackPanel>
               <StackPanel><TextBlock Classes="label" Text="Top-P" /><NumericUpDown Minimum="0" Maximum="1" Increment="0.01" FormatString="0.###" Value="{Binding Editor.TopP}" /></StackPanel>
-              <StackPanel><TextBlock Classes="label" Text="{l:Tr RepeatPenalty}" /><NumericUpDown Minimum="0" Maximum="3" Increment="0.05" FormatString="0.##" Value="{Binding Editor.RepeatPenalty}" /></StackPanel>
-              <StackPanel><TextBlock Classes="label" Text="{l:Tr PresencePenalty}" /><NumericUpDown Minimum="-2" Maximum="2" Increment="0.1" FormatString="0.##" Value="{Binding Editor.PresencePenalty}" /></StackPanel>
+              <StackPanel IsEnabled="{Binding Editor.IsLlamaCpp}" ToolTip.Tip="{l:Tr LlamaCppOnly}" ToolTip.ShowOnDisabled="True"><TextBlock Classes="label" Text="{l:Tr RepeatPenalty}" /><NumericUpDown Minimum="0" Maximum="3" Increment="0.05" FormatString="0.##" Value="{Binding Editor.RepeatPenalty}" /></StackPanel>
+              <StackPanel IsEnabled="{Binding Editor.IsLlamaCpp}" ToolTip.Tip="{l:Tr LlamaCppOnly}" ToolTip.ShowOnDisabled="True"><TextBlock Classes="label" Text="{l:Tr PresencePenalty}" /><NumericUpDown Minimum="-2" Maximum="2" Increment="0.1" FormatString="0.##" Value="{Binding Editor.PresencePenalty}" /></StackPanel>
               <StackPanel><TextBlock Classes="label" Text="{l:Tr Reasoning}" /><ComboBox ItemsSource="{Binding Editor.ReasoningModes}" SelectedItem="{Binding Editor.Reasoning}" /></StackPanel>
-              <StackPanel><TextBlock Classes="label" Text="{l:Tr ReasoningEffort}" /><ComboBox ItemsSource="{Binding Editor.ReasoningEfforts}" SelectedItem="{Binding Editor.ReasoningEffort}" /></StackPanel>
+              <StackPanel IsEnabled="{Binding Editor.IsLlamaCpp}" ToolTip.Tip="{l:Tr LlamaCppOnly}" ToolTip.ShowOnDisabled="True"><TextBlock Classes="label" Text="{l:Tr ReasoningEffort}" /><ComboBox ItemsSource="{Binding Editor.ReasoningEfforts}" SelectedItem="{Binding Editor.ReasoningEffort}" /></StackPanel>
             </UniformGrid>
-            <CheckBox Content="{l:Tr ReasoningPreserve}" IsChecked="{Binding Editor.ReasoningPreserve}" />
+            <CheckBox Content="{l:Tr ReasoningPreserve}" IsChecked="{Binding Editor.ReasoningPreserve}" IsEnabled="{Binding Editor.IsLlamaCpp}" ToolTip.Tip="{l:Tr LlamaCppOnly}" ToolTip.ShowOnDisabled="True" />
           </StackPanel>
         </rice:RiceGroupBox>
 
@@ -221,12 +225,16 @@
               <StackPanel><TextBlock Classes="label" Text="{l:Tr Port}" /><NumericUpDown Minimum="1" Maximum="65535" FormatString="0" Value="{Binding Editor.Port}" /></StackPanel>
               <StackPanel><TextBlock Classes="label" Text="{l:Tr Alias}" /><TextBox Text="{Binding Editor.Alias}" /></StackPanel>
               <StackPanel><TextBlock Classes="label" Text="{l:Tr ApiKey}" /><TextBox PasswordChar="•" Text="{Binding Editor.ApiKey}" /></StackPanel>
-              <StackPanel><TextBlock Classes="label" Text="{l:Tr CacheReuse}" /><NumericUpDown Minimum="0" Maximum="65536" Increment="64" FormatString="0" Value="{Binding Editor.CacheReuse}" /></StackPanel>
-              <StackPanel><TextBlock Classes="label" Text="{l:Tr CacheRam}" /><NumericUpDown Minimum="-1" Maximum="1048576" Increment="1024" FormatString="0" Value="{Binding Editor.CacheRamMiB}" /></StackPanel>
-              <StackPanel><TextBlock Classes="label" Text="{l:Tr CheckpointMinStep}" /><NumericUpDown Minimum="0" Maximum="1048576" Increment="256" FormatString="0" Value="{Binding Editor.CheckpointMinStep}" /></StackPanel>
+              <StackPanel IsEnabled="{Binding Editor.IsLlamaCpp}" ToolTip.Tip="{l:Tr LlamaCppOnly}" ToolTip.ShowOnDisabled="True"><TextBlock Classes="label" Text="{l:Tr CacheReuse}" /><NumericUpDown Minimum="0" Maximum="65536" Increment="64" FormatString="0" Value="{Binding Editor.CacheReuse}" /></StackPanel>
+              <StackPanel IsEnabled="{Binding Editor.IsLlamaCpp}" ToolTip.Tip="{l:Tr LlamaCppOnly}" ToolTip.ShowOnDisabled="True"><TextBlock Classes="label" Text="{l:Tr CacheRam}" /><NumericUpDown Minimum="-1" Maximum="1048576" Increment="1024" FormatString="0" Value="{Binding Editor.CacheRamMiB}" /></StackPanel>
+              <StackPanel IsEnabled="{Binding Editor.IsLlamaCpp}" ToolTip.Tip="{l:Tr LlamaCppOnly}" ToolTip.ShowOnDisabled="True"><TextBlock Classes="label" Text="{l:Tr CheckpointMinStep}" /><NumericUpDown Minimum="0" Maximum="1048576" Increment="256" FormatString="0" Value="{Binding Editor.CheckpointMinStep}" /></StackPanel>
             </UniformGrid>
-            <CheckBox Content="{l:Tr Metrics}" IsChecked="{Binding Editor.Metrics}" />
-            <StackPanel><TextBlock Classes="label" Text="{l:Tr ExtraArguments}" /><TextBox FontFamily="monospace" Text="{Binding Editor.ExtraArguments}" /></StackPanel>
+            <CheckBox Content="{l:Tr Metrics}" IsChecked="{Binding Editor.Metrics}" IsVisible="{Binding Editor.IsLlamaCpp}" />
+            <StackPanel IsVisible="{Binding Editor.IsLlamaCpp}"><TextBlock Classes="label" Text="{l:Tr ExtraArguments}" /><TextBox FontFamily="monospace" Text="{Binding Editor.ExtraArguments}" /></StackPanel>
+            <StackPanel IsVisible="{Binding Editor.IsRadiance}">
+              <TextBlock Classes="label" Text="{l:Tr RadianceYaml}" />
+              <TextBox FontFamily="monospace" AcceptsReturn="True" MinHeight="60" Text="{Binding Editor.RadianceYaml}" />
+            </StackPanel>
           </StackPanel>
         </rice:RiceGroupBox>
       </StackPanel>
@@ -251,8 +259,20 @@
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="16,12" Spacing="14">
             <TextBlock FontSize="18" FontWeight="SemiBold" Text="{l:Tr Estimate}" />
-            <TextBlock Classes="muted" IsVisible="{Binding !HasEstimate}" Text="{l:Tr EstimatePending}" />
-            <ContentControl Content="{Binding Estimate}">
+            <StackPanel Spacing="10" IsVisible="{Binding IsRadiance}">
+              <rice:RiceInfoBar Kind="Error" Title="{Binding RadianceError}" IsClosable="False" IsVisible="{Binding HasRadianceError}" />
+              <rice:RiceInfoBar Kind="Warning" Title="{Binding RadianceNote}" IsClosable="False" IsVisible="{Binding HasRadianceNote}" />
+              <rice:RiceInfoBar Kind="Info" Title="{l:Tr RadianceNoEstimate}" IsClosable="False" />
+            </StackPanel>
+            <TextBlock Classes="muted" Text="{l:Tr EstimatePending}">
+              <TextBlock.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="!HasEstimate" />
+                  <Binding Path="!IsRadiance" />
+                </MultiBinding>
+              </TextBlock.IsVisible>
+            </TextBlock>
+            <ContentControl Content="{Binding Estimate}" IsVisible="{Binding !IsRadiance}">
               <ContentControl.ContentTemplate>
                 <DataTemplate x:DataType="vm:EstimateViewModel">
                   <StackPanel Spacing="14">

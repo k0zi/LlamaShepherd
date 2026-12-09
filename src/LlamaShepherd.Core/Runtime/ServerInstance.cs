@@ -7,6 +7,8 @@ namespace LlamaShepherd.Core.Runtime;
 
 public enum InstanceState
 {
+    /// <summary>Work before the start, e.g. the conversion of the model.</summary>
+    Preparing,
     Starting,
     Loading,
     Ready,
@@ -15,7 +17,7 @@ public enum InstanceState
     Failed,
 }
 
-/// <summary>One llama-server process.</summary>
+/// <summary>One server process.</summary>
 public sealed partial class ServerInstance
 {
     private const int SigTerm = 15;
@@ -24,44 +26,30 @@ public sealed partial class ServerInstance
     private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(10);
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(5) };
 
-    private readonly Process _process;
+    private readonly ServerLaunch _launch;
     private readonly TaskCompletionSource _exited = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly CancellationTokenSource _preparation = new();
+    private Process? _process;
     private int _stopRequested;
 
-    internal ServerInstance(LaunchProfile profile, string modelName, LlamaInstallation llama,
+    internal ServerInstance(LaunchProfile profile, string modelName, ServerLaunch launch,
         IReadOnlyDictionary<string, double> predicted)
     {
         Profile = profile;
         ModelName = modelName;
         Predicted = predicted;
-        Arguments = ArgumentBuilder.Server(profile);
-        CommandText = CommandLine.Join([llama.Server, .. Arguments]);
-
-        var info = new ProcessStartInfo(llama.Server, Arguments)
-        {
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            WorkingDirectory = Path.GetDirectoryName(profile.ModelPath) ?? "",
-        };
-        LlamaInstallation.CleanEnvironment(info);
-        if (!string.IsNullOrEmpty(profile.ApiKey))
-            info.Environment["LLAMA_API_KEY"] = profile.ApiKey; // the command line is visible to every user
-
-        _process = new Process { StartInfo = info, EnableRaisingEvents = true };
-        _process.OutputDataReceived += (_, e) => AddLog(e.Data);
-        _process.ErrorDataReceived += (_, e) => AddLog(e.Data);
-        _process.Exited += (_, _) => _ = OnExitedAsync();
+        _launch = launch;
+        CommandText = launch.Preview;
+        if (launch.Prepares)
+            State = InstanceState.Preparing;
     }
 
     public LaunchProfile Profile { get; }
 
     public string ModelName { get; }
 
-    public IReadOnlyList<string> Arguments { get; }
-
-    public string CommandText { get; }
+    /// <summary>What is run; before the preparation what will be run.</summary>
+    public string CommandText { get; private set; }
 
     /// <summary>Estimated MiB per device.</summary>
     public IReadOnlyDictionary<string, double> Predicted { get; }
@@ -76,8 +64,8 @@ public sealed partial class ServerInstance
 
     public DateTimeOffset StartedAt { get; } = DateTimeOffset.Now;
 
-    public bool IsRunning => State is InstanceState.Starting or InstanceState.Loading or InstanceState.Ready
-        or InstanceState.Stopping;
+    public bool IsRunning => State is InstanceState.Preparing or InstanceState.Starting or InstanceState.Loading
+        or InstanceState.Ready or InstanceState.Stopping;
 
     /// <summary>Address for a browser or client on this computer.</summary>
     public string Url
@@ -94,24 +82,62 @@ public sealed partial class ServerInstance
 
     internal async Task StartAsync(ProcessSpawner spawner)
     {
-        Log.Add("$ " + CommandText);
+        ServerCommand command;
         try
         {
-            await spawner.StartAsync(_process).ConfigureAwait(false);
+            command = await _launch.PrepareAsync(Log.Add, _preparation.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            Log.Add("Cancelled.");
+            End(InstanceState.Stopped);
+            return;
+        }
+        catch (Exception ex) when (ex is ConversionException or IOException or UnauthorizedAccessException
+            or System.ComponentModel.Win32Exception)
+        {
+            Log.Add(ex.Message);
+            End(InstanceState.Failed);
+            return;
+        }
+        if (_stopRequested != 0)
+        {
+            End(InstanceState.Stopped);
+            return;
+        }
+        SetState(InstanceState.Starting, InstanceState.Preparing);
+
+        CommandText = command.Text;
+        Log.Add("$ " + CommandText);
+        var process = new Process { StartInfo = command.ToStartInfo(), EnableRaisingEvents = true };
+        process.OutputDataReceived += (_, e) => AddLog(e.Data);
+        process.ErrorDataReceived += (_, e) => AddLog(e.Data);
+        process.Exited += (_, _) => _ = OnExitedAsync(process);
+        try
+        {
+            await spawner.StartAsync(process).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
             Log.Add(ex.Message);
-            _exited.TrySetResult();
-            SetState(InstanceState.Failed);
+            End(InstanceState.Failed);
             return;
         }
-        ProcessId = _process.Id;
-        _process.StandardInput.Close();
-        _process.BeginOutputReadLine();
-        _process.BeginErrorReadLine();
+        _process = process;
+        ProcessId = process.Id;
+        process.StandardInput.Close();
+        process.BeginOutputReadLine();
+        process.BeginErrorReadLine();
         SetState(InstanceState.Loading, InstanceState.Starting);
         _ = WatchHealthAsync();
+        if (_stopRequested != 0)
+            Kill(process.Id, SigTerm); // asked while it was started
+    }
+
+    private void End(InstanceState state)
+    {
+        _exited.TrySetResult();
+        SetState(state);
     }
 
     /// <summary>
@@ -120,10 +146,13 @@ public sealed partial class ServerInstance
     /// </summary>
     public async Task StopAsync()
     {
-        if (Interlocked.Exchange(ref _stopRequested, 1) == 0 && ProcessId is { } pid && !_exited.Task.IsCompleted)
+        if (Interlocked.Exchange(ref _stopRequested, 1) == 0 && !_exited.Task.IsCompleted)
         {
             SetState(InstanceState.Stopping);
-            Kill(pid, SigTerm);
+            if (ProcessId is { } pid)
+                Kill(pid, SigTerm);
+            else
+                await _preparation.CancelAsync().ConfigureAwait(false);
         }
         try
         {
@@ -133,7 +162,7 @@ public sealed partial class ServerInstance
         {
             try
             {
-                _process.Kill(entireProcessTree: true);
+                _process?.Kill(entireProcessTree: true);
             }
             catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
             {
@@ -164,12 +193,12 @@ public sealed partial class ServerInstance
         }
     }
 
-    private async Task OnExitedAsync()
+    private async Task OnExitedAsync(Process process)
     {
         try
         {
-            await _process.WaitForExitAsync().ConfigureAwait(false); // also drains the output
-            ExitCode = _process.ExitCode;
+            await process.WaitForExitAsync().ConfigureAwait(false); // also drains the output
+            ExitCode = process.ExitCode;
         }
         catch (InvalidOperationException)
         {
